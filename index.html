@@ -259,6 +259,12 @@ function fixSum(list){const add={},mul={},seen={};
  list.forEach(f=>{const i=seen[f]=(seen[f]??-1)+1;for(const[k,x]of Object.entries(FIXES[f][2][i][1])){if(P[k]&&P[k][7]==="mul")mul[k]=(mul[k]||1)*(1+x/100);else add[k]=(add[k]||0)+x}});
  return{add,mul}}
 
+// Ohne Startwert: gemessene Zahlen vom Nishimo LRL33 (1378 kg, 54 % vorne), umgerechnet auf die Achslast des Autos
+const REF={fK:8.85,rK:3.75,fSw:2.55,rSw:2.45,fB:6000,rB:2900,fR:7800,rR:4000,fFB:3700,rFB:1450,fFR:5500,rFR:3150,force:8000,hb:8000};
+const RANGE=k=>k==="force"||k==="hb"?[1000,15000]:/K$/.test(k)?[1.6,30.6]:/Sw$/.test(k)?[0,20.4]:[500,20000];
+const refBase=(k,D)=>REF[k]*(P[k][1]==="v"?D.kg*D.front/(1378*54):P[k][1]==="h"?D.kg*(100-D.front)/(1378*46):D.kg/1378);
+const exact=()=>S.exact??(!PERSONAL.start&&Object.values(C.base).some(x=>num(x)!=null));
+
 function compute(list=C.fixes){
  const s=STYLES[S.style],D=carData(),F=fixSum(list);
  const w=clamp((D.kg-1250)/100,-4,4), p=clamp((4.2-D.kg/D.hp)/1.5,-1.5,1.5), f=clamp((D.front-52)/4,-1.5,1.5);
@@ -276,14 +282,15 @@ function compute(list=C.fixes){
  const keep=S.look?["fH","rH","rTrack"]:[];
  const LIM={caster:[3,10],steer:[40,70],fCam:[-10,0],rCam:[-10,5],fToe:[-10,10],rToe:[-10,10],fP:[.6,3.5],rP:[.6,3.5],b1:[40,100],b2:[0,100],dA:[0,100],dD:[0,100],dP:[0,300],bal:[0,100]}, own=own0.limits||{};
  const out={};
- for(const k in P){const[, , , , ,step,dec,art]=P[k];let x=t[k],base=num(C.base[k]);
-  if(art==="mul"){if(Math.abs(x-1)<.03)x=1;x*=F.mul[k]||1}else x+=F.add[k]||0;
-  const lim=own[k]||LIM[k];let val=null;
-  if(art==="abs")val=x;else if(base!=null)val=art==="mul"?base*x:base+x;
-  if(val!=null){if(art!=="abs"&&Math.abs(art==="mul"?x-1:x)<1e-9)val=base;else val=snap(val,step);if(lim)val=clamp(val,lim[0],lim[1]);if(art!=="abs")val=Math.max(0,val)}
+ for(const k in P){const[, , , , ,step,dec,art]=P[k];let x=t[k],base=num(C.base[k]);const est=art==="mul"&&base==null;
+  if(est)x/=k==="fK"?soft*(1+.03*f):k==="rK"?soft:/^[fr]F?R$/.test(k)?reb:1; // Gewicht steckt schon in refBase
+  if(art==="mul"){if(!est&&Math.abs(x-1)<.03)x=1;x*=F.mul[k]||1}else x+=F.add[k]||0;
+  const lim=own[k]||LIM[k]||(est?RANGE(k):null);let val=null;
+  if(art==="abs")val=x;else if(est)val=refBase(k,D)*x;else if(base!=null)val=art==="mul"?base*x:base+x;
+  if(val!=null){if(!est&&art!=="abs"&&Math.abs(art==="mul"?x-1:x)<1e-9)val=base;else val=snap(val,step);if(lim)val=clamp(val,lim[0],lim[1]);if(art!=="abs")val=Math.max(0,val)}
   if(keep.includes(k)){out[k]={k,val:null,rel:0,base,same:true};continue}
   let rel=null;if(art==="mul")rel=Math.round((x-1)*100);else if(art==="add")rel=snap(x,step);
-  out[k]={k,val,rel,base,same:art!=="abs"&&rel===0}}
+  out[k]={k,val,rel,base,est,same:!est&&art!=="abs"&&rel===0}}
  return out}
 
 function gear(list=C.fixes){
@@ -293,7 +300,7 @@ function gear(list=C.fixes){
  return g}
 function gearText(g){return g.new?fmt(g.new,2):g.extra?`etwa ${Math.round(Math.abs(1-(g.wish-g.extra)/g.wish)*100)} % ${g.extra>0?"kleiner":"größer"}`:"unten ausrechnen"}
 function show(o){const[, , , ,u, ,dec,art, ,up,down]=P[o.k];
- if(o.val!=null)return{main:fmt(o.val,o.val!==snap(o.val,10**-dec)?2:dec),unit:u,rel:false};
+ if(o.val!=null)return{main:(o.est?"ca. ":"")+fmt(o.val,o.val!==snap(o.val,10**-dec)?2:dec),unit:u,rel:false};
  if(o.same)return{main:"so lassen",unit:"",rel:true};
  return{main:`${fmt(Math.abs(o.rel),art==="mul"?0:dec)} ${art==="mul"?"%":u} ${o.rel>0?up:down}`,unit:"",rel:true}}
 const label=o=>{const s=show(o);return s.main+(s.unit?" "+s.unit:"")};
@@ -327,13 +334,15 @@ function drawList(){
  TABS.filter(t=>S.tab==="all"||S.tab===t).forEach(t=>{
   if(S.tab==="all")h+=`<h3>${t}</h3>`;
   let ax=null;
-  if(!h.includes('id="how"')&&list.some(i=>i.tab===t&&i.o&&P[i.k][7]!=="abs"&&P[i.k][7]!==undefined&&i.o.base==null&&real(i)))h+=`<div class="box" id="how"><p><b>So bekommst du fertige Zahlen</b></p><p>1. Öffne im Spiel ${S.tab==="all"?"den passenden Reiter":"den Reiter "+t}.<br>2. Halte <b>Z</b> gedrückt. Die Regler springen auf die Originalzahlen.<br>3. Tipp die Zahl vom Regler hier bei „Startwert“ ein.</p><p class="small">Achtung: Z löscht deine Einstellungen in diesem Reiter. Schreib sie vorher auf. Hast du an dem Auto noch nichts verstellt, brauchst du Z nicht. Ohne Eintippen geht es auch: Stell den Regler dann nach Gefühl, zum Beispiel etwa 12 % weicher.</p></div>`;
+  const mine=list.filter(i=>i.tab===t&&i.o&&P[i.k][7]!=="abs"&&real(i));
+  if(!h.includes('id="how"')&&mine.length){const ca=mine.some(i=>i.o.est),mm=mine.some(i=>i.o.val==null);
+   h+=`<div id="how">${ca||mm?`<p class="small">${ca?"„ca.“ heißt: aus dem Gewicht deines Autos berechnet. Stell die Zahl einfach ein, das ist dein Startpunkt. ":""}${mm?"Angaben wie „5 mm tiefer“ gelten ab der Stellung beim ungetunten Auto.":""}</p>`:""}<label class="check noprint"><input type="checkbox" data-exact="1" ${exact()?"checked":""}><span>Für Profis: eigene Startwerte eintragen</span></label>${exact()?`<div class="box"><p>1. Öffne im Spiel ${S.tab==="all"?"den passenden Reiter":"den Reiter "+t}.<br>2. Halte <b>Z</b> gedrückt. Die Regler springen auf die Originalzahlen.<br>3. Tipp die Zahl vom Regler hier bei „Startwert“ ein.</p><p class="small">Achtung: Z löscht deine Einstellungen in diesem Reiter. Schreib sie vorher auf. Hast du an dem Auto noch nichts verstellt, brauchst du Z nicht.</p></div>`:""}</div>`}
   list.filter(i=>i.tab===t).forEach(i=>{
    if(i.k==="gear"){h+=gearRow(i);return}
    const p=P[i.k];
    if(p[1]&&p[1]!==ax){ax=p[1];h+=`<h3>${ax==="v"?"Vorne (Front Axle)":"Hinten (Rear Axle)"}</h3>`}
    const s=show(i.o),old=label(before[i.k]),chg=old!==i.txt,d=real(i)&&isDone(i);
-   h+=`<div class="row${d?" done":""}">${real(i)?`<input type="checkbox" data-done="${i.k}" ${d?"checked":""} aria-label="${p[3]} eingestellt">`:"<span></span>"}<div><b>${p[2]}</b><span class="de">${p[3]}</span><p>${p[8]}</p></div><div class="val${s.rel?" rel":""}${chg?" chg":""}">${s.main} <small>${s.unit}</small>${chg?`<em>vorher ${old}</em>`:""}</div>${p[7]==="abs"?"":`<label>Startwert<input type="text" inputmode="decimal" data-base="${i.k}" value="${esc(C.base[i.k]??"").replace(".",",")}" placeholder="${p[4]}"></label>`}</div>`});
+   h+=`<div class="row${d?" done":""}">${real(i)?`<input type="checkbox" data-done="${i.k}" ${d?"checked":""} aria-label="${p[3]} eingestellt">`:"<span></span>"}<div><b>${p[2]}</b><span class="de">${p[3]}</span><p>${p[8]}</p></div><div class="val${s.rel?" rel":""}${chg?" chg":""}">${s.main} <small>${s.unit}</small>${chg?`<em>vorher ${old}</em>`:""}</div>${p[7]==="abs"||!exact()?"":`<label>Startwert<input type="text" inputmode="decimal" data-base="${i.k}" value="${esc(C.base[i.k]??"").replace(".",",")}" placeholder="${p[4]}"></label>`}</div>`});
   if(t==="Transmission")h+=gearBox();
   h+=`<p class="small">Nicht anfassen: ${KEEP[t]}.</p>`});
  const nx=TABS[TABS.indexOf(S.tab)+1];if(S.tab!=="all"&&nx)h+=`<div class="btns noprint"><button class="btn" data-next="${nx}">Weiter zu ${nx}</button></div>`;
@@ -373,7 +382,8 @@ addEventListener("pointerdown",()=>down=true,true);["pointerup","pointercancel"]
 const later=f=>down?["pointerup","pointercancel"].forEach(t=>addEventListener(t,()=>setTimeout(f,0),{once:true})):setTimeout(f,0);
 const fieldSel=el=>{const d=el&&el.dataset&&Object.entries(el.dataset)[0];return d?`[data-${d[0]}="${d[1]}"]`:null};
 $("#rows").addEventListener("change",e=>{const d=e.target.dataset,x=$("#tabs").scrollLeft;
- if(d.done){const i=items().find(i=>i.k===d.done);if(e.target.checked)C.done[d.done]=i.txt;else delete C.done[d.done]}
+ if(d.exact)S.exact=e.target.checked;
+ else if(d.done){const i=items().find(i=>i.k===d.done);if(e.target.checked)C.done[d.done]=i.txt;else delete C.done[d.done]}
  else if(d.base)C.base[d.base]=e.target.value;else if(d.g)C[d.g]=e.target.value;else return;
  const self=fieldSel(e.target);
  later(()=>{const a=document.activeElement,to=jump||($("#rows").contains(a)?fieldSel(a):d.done?self:null);jump=null;update();$("#tabs").scrollLeft=x;const n=to&&$("#rows").querySelector(to);if(n){n.focus({preventScroll:true});if(n.type==="text")n.select()}})});
