@@ -113,7 +113,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:20px 0 40px;colo
    <label>Gewicht in kg<input type="text" inputmode="decimal" id="kg"></label>
    <label>Gewicht vorne in %<input type="text" inputmode="decimal" id="front"></label>
   </div>
-  <p class="small">Leere Felder rechnen mit dem Serienwert vom Händler. Hast du Motor oder Turbo aufgerüstet, trag deine PS ein: Werkstatt, Upgrades, Engine, dort steht „Power“.</p>
+  <p class="small">Du musst hier nichts eintragen. Leere Felder rechnen mit den Daten des ungetunten Autos. Hast du Motor oder Turbo aufgerüstet, trag deine PS ein: Werkstatt, Upgrades, Engine, dort steht „Power“.</p>
   <p class="small" id="carinfo"></p>
   <label class="check"><input type="checkbox" id="look"><span>Optik behalten: Fahrzeughöhe und Spurbreite nicht verändern</span></label>
  </details>
@@ -132,7 +132,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:20px 0 40px;colo
   <p class="small"><b>Der Regler geht nicht weit genug:</b> Nimm den nächstmöglichen Wert. Oft fehlt noch ein Upgrade am Fahrwerk oder an der Lenkung.</p>
   <p class="small"><b>Der Regler ist schraffiert:</b> Das verbaute Teil lässt sich nicht einstellen. Einzelne Gänge brauchen ein besseres Getriebe, Final Drive und Lock Coefficient ein besseres Differenzial.</p>
   <p class="small"><b>Fein verstellen:</b> Regler anklicken, dann mit den Pfeiltasten links und rechts.</p>
-  <p class="small"><b>Serienwert finden:</b> Im Tuning-Menü Z gedrückt halten setzt den ganzen Reiter zurück (Reset current category). Schreib dir vorher auf, was du behalten willst.</p>
+  <p class="small"><b>Startwert finden:</b> Halte im Tuning-Menü die Taste Z gedrückt (Reset current category). Der offene Reiter springt auf die Originalzahlen zurück, auch Höhe und Spur. Schreib dir vorher auf, was du behalten willst.</p>
  </details>
  <div class="btns noprint"><a class="btn main" href="#s3">Testfahrt gemacht</a><button class="btn" id="copy">Als Text kopieren</button><button class="btn" id="share">Link kopieren</button><button class="btn" id="print">Drucken</button></div>
  <p class="small" id="msg" role="status"></p>
@@ -310,7 +310,7 @@ function drawPick(){
  opts($("#styles"),Object.entries(STYLES).map(([k,s])=>[k,s.n,s.t]),S.style,k=>{S.style=k;update();press("#styles",k)});
  opts($("#inputs"),Object.entries(INPUTS).map(([k,s])=>[k,s[0],s[1]]),S.input,k=>{S.input=k;update();press("#inputs",k)});
  const d=DEALER[S.car]||GUESS[S.car];
- ["kg","front","hp"].forEach((id,i)=>{$("#"+id).value=String(C[id]??"").replace(".",",");$("#"+id).placeholder=(DEALER[S.car]?"Serie: ":"geschätzt: ")+d[i]});
+ ["kg","front","hp"].forEach((id,i)=>{$("#"+id).value=String(C[id]??"").replace(".",",");$("#"+id).placeholder=(DEALER[S.car]?"ungetunt: ":"geschätzt: ")+d[i]});
  $("#look").checked=S.look}
 function press(sel,k){document.querySelectorAll(sel+" .opt").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===k))}
 
@@ -327,13 +327,13 @@ function drawList(){
  TABS.filter(t=>S.tab==="all"||S.tab===t).forEach(t=>{
   if(S.tab==="all")h+=`<h3>${t}</h3>`;
   let ax=null;
-  if(list.some(i=>i.tab===t&&i.o&&P[i.k][7]!=="abs"&&P[i.k][7]!==undefined&&i.o.base==null&&real(i)))h+=`<p class="small">Prozent und mm gelten ab dem Serienwert. Trägst du ihn beim Regler ein, siehst du sofort die fertige Zahl. Bitte nicht deinen schon getunten Wert eintragen.</p>`;
+  if(!h.includes('id="how"')&&list.some(i=>i.tab===t&&i.o&&P[i.k][7]!=="abs"&&P[i.k][7]!==undefined&&i.o.base==null&&real(i)))h+=`<div class="box" id="how"><p><b>So bekommst du fertige Zahlen</b></p><p>1. Öffne im Spiel ${S.tab==="all"?"den passenden Reiter":"den Reiter "+t}.<br>2. Halte <b>Z</b> gedrückt. Die Regler springen auf die Originalzahlen.<br>3. Tipp die Zahl vom Regler hier bei „Startwert“ ein.</p><p class="small">Achtung: Z löscht deine Einstellungen in diesem Reiter. Schreib sie vorher auf. Hast du an dem Auto noch nichts verstellt, brauchst du Z nicht. Ohne Eintippen geht es auch: Stell den Regler dann nach Gefühl, zum Beispiel etwa 12 % weicher.</p></div>`;
   list.filter(i=>i.tab===t).forEach(i=>{
    if(i.k==="gear"){h+=gearRow(i);return}
    const p=P[i.k];
    if(p[1]&&p[1]!==ax){ax=p[1];h+=`<h3>${ax==="v"?"Vorne (Front Axle)":"Hinten (Rear Axle)"}</h3>`}
    const s=show(i.o),old=label(before[i.k]),chg=old!==i.txt,d=real(i)&&isDone(i);
-   h+=`<div class="row${d?" done":""}">${real(i)?`<input type="checkbox" data-done="${i.k}" ${d?"checked":""} aria-label="${p[3]} eingestellt">`:"<span></span>"}<div><b>${p[2]}</b><span class="de">${p[3]}</span><p>${p[8]}</p></div><div class="val${s.rel?" rel":""}${chg?" chg":""}">${s.main} <small>${s.unit}</small>${chg?`<em>vorher ${old}</em>`:""}</div>${p[7]==="abs"?"":`<label>Serienwert<input type="text" inputmode="decimal" data-base="${i.k}" value="${esc(C.base[i.k]??"").replace(".",",")}" placeholder="${p[4]}"></label>`}</div>`});
+   h+=`<div class="row${d?" done":""}">${real(i)?`<input type="checkbox" data-done="${i.k}" ${d?"checked":""} aria-label="${p[3]} eingestellt">`:"<span></span>"}<div><b>${p[2]}</b><span class="de">${p[3]}</span><p>${p[8]}</p></div><div class="val${s.rel?" rel":""}${chg?" chg":""}">${s.main} <small>${s.unit}</small>${chg?`<em>vorher ${old}</em>`:""}</div>${p[7]==="abs"?"":`<label>Startwert<input type="text" inputmode="decimal" data-base="${i.k}" value="${esc(C.base[i.k]??"").replace(".",",")}" placeholder="${p[4]}"></label>`}</div>`});
   if(t==="Transmission")h+=gearBox();
   h+=`<p class="small">Nicht anfassen: ${KEEP[t]}.</p>`});
  const nx=TABS[TABS.indexOf(S.tab)+1];if(S.tab!=="all"&&nx)h+=`<div class="btns noprint"><button class="btn" data-next="${nx}">Weiter zu ${nx}</button></div>`;
@@ -357,7 +357,7 @@ function drawFix(){
  $("#undo").disabled=$("#clear").disabled=!L.length}
 
 function drawOld(){const o=db.get("carx_stock_"+S.car);
- $("#oldbox").innerHTML=o&&!C.oldAsked?`<div class="box warn"><p>Für dieses Auto sind Werte aus der alten Version gespeichert. Sind das die Serienwerte, also noch ungetunt?</p><button class="btn" data-old="1">Ja, übernehmen</button> <button class="btn" data-old="0">Nein, ignorieren</button></div>`:""}
+ $("#oldbox").innerHTML=o&&!C.oldAsked?`<div class="box warn"><p>Für dieses Auto sind Werte aus der alten Version gespeichert. Sind das die Originalzahlen, also noch nichts verstellt?</p><button class="btn" data-old="1">Ja, übernehmen</button> <button class="btn" data-old="0">Nein, ignorieren</button></div>`:""}
 
 function update(){save();drawInfo();drawList();drawFix();drawOld()}
 function switchCar(id){S.car=id;loadCar();drawPick();update()}

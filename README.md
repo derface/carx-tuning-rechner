@@ -17,7 +17,7 @@ Beim Verlassen des Tuning-Menüs **„Apply Changes“ und dann „Accept“** w
 ![Nach der Testfahrt](bilder/3-verbessern.png)
 
 ## Gut zu wissen
-- Bei Federn, Dämpfern und einigen anderen Reglern hängt der Zielwert vom Auto ab. Dort steht zuerst zum Beispiel „12 % weicher“. Trägst du den Serienwert ein, siehst du die fertige Zahl.
+- Bei Federn, Dämpfern und einigen anderen Reglern hängt der Zielwert vom Auto ab. Dort steht zuerst zum Beispiel „12 % weicher“. Für die fertige Zahl im Spiel den Reiter öffnen, Z gedrückt halten (setzt den Reiter auf die Originalzahlen zurück) und die Zahl vom Regler als Startwert eintragen.
 - Der Drift-Gang wird aus der Übersetzung und den km/h im Diagramm des Spiels berechnet.
 - Gewicht, Gewichtsverteilung und PS sind für 35 Autos beim Händler im Spiel abgelesen (10.12.2026, Version 0.21.8). Für Mercury SI5, Nishimo SI3C und Nishimo STG206 sind sie geschätzt.
 - Läuft auch offline und sendet keine Daten.
