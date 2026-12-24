@@ -3,473 +3,403 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CarX Drift Racing Online 2 – Tuning-Rechner</title>
+<title>CarX Drift Racing Online 2: Tuning-Rechner</title>
+<meta name="description" content="Auto und Fahrstil wählen, Werte im Spiel einstellen, nach der Testfahrt anklicken, was stört. Kostenlos und offline nutzbar.">
 <style>
-:root{--bg:#0f1115;--panel:#181b22;--panel2:#20242d;--line:#2c313c;--txt:#e8eaef;--mute:#9aa1ae;--acc:#ff3b3b;--up:#4cc38a;--down:#f0a43a;--same:#6b7280}
+:root{color-scheme:dark;--bg:#121416;--panel:#1b1e21;--field:#25292d;--line:#363b40;--txt:#f1f2ee;--mute:#a9afb3;--acc:#d9ee3f;--ink:#14160a;--warn:#ffb65c;--head:Bahnschrift,"Arial Narrow",system-ui,sans-serif}
 *{box-sizing:border-box}
-body{margin:0;font:15px/1.45 system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--txt)}
-header{padding:22px 28px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,#1b0d0f,#0f1115 60%)}
-header h1{margin:0;font-size:22px;letter-spacing:.5px;text-transform:uppercase}
-header h1 span{color:var(--acc)}
-header p{margin:4px 0 0;color:var(--mute);font-size:13px}
-main{display:grid;grid-template-columns:minmax(340px,430px) 1fr;gap:20px;padding:20px 28px;max-width:1500px;margin:auto}
-@media(max-width:980px){main{grid-template-columns:1fr}}
-section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
-h2{margin:0 0 12px;font-size:13px;text-transform:uppercase;letter-spacing:1.2px;color:var(--mute)}
-h2 b{color:var(--acc);margin-right:6px}
-label{display:block;font-size:13px;color:var(--mute);margin:8px 0 4px}
-select,input{width:100%;background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:6px;padding:7px 9px;font:inherit}
-input[type=number]{font-variant-numeric:tabular-nums}
-.row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
-.styles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.style{border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:10px;cursor:pointer;transition:.15s}
-.style:hover{border-color:#555}
-.style.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
-.style b{display:block;font-size:14px}
-.style small{color:var(--mute);font-size:12px}
-.seg{display:flex;gap:6px}
-.seg button{flex:1;background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:6px;padding:7px;cursor:pointer;font:inherit}
-.seg button.on{border-color:var(--acc);color:#fff;background:#2a1517}
-details{border:1px solid var(--line);border-radius:8px;margin-top:8px;background:var(--panel2)}
-details summary{cursor:pointer;padding:8px 10px;font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.8px}
-details .in{padding:0 10px 10px}
-.grid2{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:6px;align-items:center;font-size:13px}
-.grid2 .h{color:var(--mute);font-size:11px;text-transform:uppercase}
-.grid2 input{padding:5px 7px}
-.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.btn{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:8px 12px;cursor:pointer;font:inherit;font-weight:600}
-.btn.sec{background:var(--panel2);border:1px solid var(--line);font-weight:500}
-.note{font-size:12px;color:var(--mute);margin-top:6px}
-.tabs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px}
-.tabs button{background:transparent;border:0;color:var(--mute);font:600 13px system-ui;text-transform:uppercase;letter-spacing:.8px;padding:7px 10px;border-radius:5px;cursor:pointer}
-.tabs button.on{background:#fff;color:#111}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th{text-align:left;color:var(--mute);font-weight:500;font-size:12px;text-transform:uppercase;padding:6px 8px;border-bottom:1px solid var(--line)}
-td{padding:7px 8px;border-bottom:1px solid #22262e;vertical-align:top}
-td.v{font-variant-numeric:tabular-nums;white-space:nowrap}
-td.new{font-weight:700;font-size:15px}
-.up{color:var(--up)}.down{color:var(--down)}.same{color:var(--same)}
-.why{color:var(--mute);font-size:12px}
-.sub{color:var(--acc);font-size:12px;text-transform:uppercase;letter-spacing:1px;padding-top:14px !important;border-bottom:1px solid var(--line)}
-.kpi{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
-.kpi div{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-width:120px}
-.kpi small{display:block;color:var(--mute);font-size:11px;text-transform:uppercase}
-.kpi b{font-size:17px}
-.tip{background:#1d2230;border-left:3px solid var(--acc);padding:10px 12px;border-radius:6px;font-size:13px;margin-top:12px}
-.tip ul{margin:4px 0 0;padding-left:18px}
-.gearbar{height:8px;background:#2a2f3a;border-radius:4px;position:relative;margin-top:4px;overflow:hidden}
-.gearbar i{position:absolute;top:0;height:8px;border-radius:4px;background:#5b6275}
-.gearbar i.t{background:rgba(255,59,59,.35);border:1px solid var(--acc)}
-.best{color:var(--up);font-weight:700}
-footer{color:var(--mute);font-size:12px;padding:0 28px 30px;max-width:1500px;margin:auto}
-@media print{main{grid-template-columns:1fr}.noprint{display:none}body{background:#fff;color:#000}section{border-color:#ccc;background:#fff}}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.5 system-ui,"Segoe UI",Roboto,sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:940px;margin:auto;padding:0 20px}
+header{padding:36px 0 24px}
+h1,h2,h3{font-family:var(--head);line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,6vw,44px)}
+header p{margin:10px 0 0;color:var(--mute);max-width:60ch}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px}
+nav a{flex:1;padding:14px 8px;color:var(--mute);text-decoration:none;text-align:center;font-weight:600;border-bottom:3px solid transparent}
+nav a.on{color:var(--txt);border-color:var(--acc)}
+.step{padding:36px 0 12px}
+.step>h2{font-size:28px}
+.lead{color:var(--mute);margin:6px 0 20px;max-width:65ch}
+.q{margin:0 0 26px}
+.q>h3,.q>label{display:block;font:600 18px/1.3 var(--head);margin-bottom:10px}
+select,input[type=text]{background:var(--field);border:1px solid var(--line);border-radius:6px;padding:11px 12px;width:100%}
+.opts{display:grid;gap:8px;grid-template-columns:repeat(3,1fr)}
+.opt{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;text-align:left}
+.opt:hover{border-color:var(--mute)}
+.opt b,.opt span{display:block}
+.opt span{color:var(--mute);font-size:14px;line-height:1.35;margin-top:2px}
+.opt[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--ink)}
+.opt[aria-pressed=true] span{color:#3c4214}
+details.more{border-top:1px solid var(--line);padding:12px 0}
+details.more summary{cursor:pointer;font-weight:600}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:12px 0}
+.trio label,.gear label{display:block;font-size:14px;color:var(--mute)}
+.trio input,.gear input,.gear select{margin-top:4px;color:var(--txt)}
+.small{font-size:14px;color:var(--mute);margin:8px 0;max-width:70ch}
+.check{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.check input,.row>input{width:22px;height:22px;accent-color:var(--acc);flex:none;margin:2px 0 0}
+.bar{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.bar progress{flex:1;min-width:140px;height:10px;accent-color:var(--acc)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;padding:4px 4px 10px;margin:0 -4px}
+.tabs button{white-space:nowrap;background:none;border:1px solid var(--line);border-radius:6px;padding:9px 12px;font-weight:600}
+.tabs button[aria-pressed=true]{background:var(--txt);color:#111;border-color:var(--txt)}
+.tabs i{font-style:normal;font-weight:400;opacity:.75;margin-left:5px}
+.rows{background:var(--panel);border-radius:8px;padding:4px 18px 14px}
+.rows h3{font-size:18px;padding:18px 0 6px}
+.row{display:grid;grid-template-columns:24px 1fr 170px 116px;gap:14px;align-items:start;padding:14px 0;border-top:1px solid var(--line)}
+.row b{display:block}
+.row p{margin:2px 0 0;font-size:14px;color:var(--mute);line-height:1.4}
+.row .de{color:var(--txt);font-size:14px}
+.val{font:600 25px/1.15 var(--head);font-variant-numeric:tabular-nums;text-align:right}
+.val small{font:400 14px system-ui,sans-serif;color:var(--mute)}
+.val em{display:block;font:400 13px/1.35 system-ui,sans-serif;color:var(--mute);margin-top:3px}
+.val.rel{font-size:19px}
+.val.chg{color:var(--acc)}
+.row label{font-size:12px;color:var(--mute);line-height:1.3}
+.row label input{padding:7px 9px;margin-top:3px;font-size:15px;color:var(--txt)}
+.row.done .val,.row.done b{opacity:.55}
+.box{border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:14px 0}
+.box.warn{border-color:var(--warn)}
+.box p{margin:0 0 10px}.box p:last-child{margin:0}
+.gear{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:10px 0 14px;align-items:end}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+.btn{background:var(--field);border:1px solid var(--line);border-radius:6px;padding:11px 16px;font-weight:600;text-decoration:none;color:var(--txt)}
+.btn:hover{border-color:var(--mute)}
+.btn.main{background:var(--acc);border-color:var(--acc);color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:default}
+#log{list-style:none;margin:0;padding:0}
+#log li{padding:12px 0;border-top:1px solid var(--line)}
+#log li:first-child{border:0;padding-top:0}
+#log span{display:block;color:var(--mute);font-size:14px}
+footer{border-top:1px solid var(--line);margin-top:40px;padding:20px 0 40px;color:var(--mute);font-size:14px}
+@media(max-width:760px){
+ .tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+ .opts{grid-template-columns:1fr 1fr}
+ .gear{grid-template-columns:1fr 1fr}
+ .row{grid-template-columns:24px 1fr auto;gap:10px 12px}
+ .row .val{max-width:135px}
+ .row label{grid-column:2/4;display:flex;align-items:center;gap:10px}
+ .row label input{width:110px;margin:0}
+ .rows{margin:0 -12px;padding:4px 12px 14px}
+ nav a{font-size:15px;padding:12px 4px}
+}
+@media(max-width:430px){.trio{grid-template-columns:1fr}.opt{padding:10px 11px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{nav,.noprint,#s1,#s3,footer{display:none!important}body{background:#fff;color:#000}.rows{background:#fff}.row{break-inside:avoid}.row p,.val em,.val small{color:#444}.val.chg{color:#000}}
 </style>
 </head>
 <body>
-<header>
-  <h1>CarX Drift Racing Online 2 · <span>Tuning-Rechner</span></h1>
-  <p>Auto und Driftstil wählen, dann die aktuellen Werte aus dem Tuning-Menü eintragen. Der Rechner gibt dir die Zielwerte in genau den Einheiten der Spielregler.</p>
-</header>
-<main>
-<div class="noprint">
-  <section>
-    <h2><b>1</b>Auto</h2>
-    <select id="car"></select>
-    <div class="row">
-      <div><label>Gewicht (kg)</label><input id="kg" type="number" step="1" min="600" max="2500"></div>
-      <div><label>Gewicht vorne (%)</label><input id="front" type="number" step="1" min="30" max="70"></div>
-      <div><label>Leistung (PS)</label><input id="hp" type="number" step="1" min="50" max="1500"></div>
-    </div>
-    <div class="note">
-      <b>Wo steht das im Spiel?</b><br>
-      · <b>Gewicht und Gewichtsverteilung:</b> Hauptmenü → <b>Buy a car</b> (Car Dealer), Auto anklicken: rechts stehen „Weight Distribution“ (erste Zahl = vorne), „Power“, „Weight“ und „Power-to-weight ratio“ (kg pro PS). Das sind die Serienwerte. Für dein eigenes, getuntes Auto zeigt die Garage die Fahrzeugdaten.<br>
-      · <b>Leistung:</b> Werkstatt → Upgrades → Engine, Wert „Power … hp“ rechts im Kasten. Ändert sich mit dem Ladedruck (Tuning → ECU), also nach dem Einstellen nochmal nachsehen.<br>
-      Leer gelassen? Dann rechnet der Rechner mit dem <b>Serienwert vom Händler</b> (für 35 Autos im Spiel abgelesen). Hast du Motor oder Turbo aufgerüstet, trag deine PS ein.
-    </div>
-    <div class="tip" id="carclass"></div>
-  </section>
+<header><div class="wrap">
+ <h1>Tuning-Rechner für CarX Drift Racing Online 2</h1>
+ <p>Wähle dein Auto und wie du fahren willst. Du bekommst eine Liste zum Abhaken für das Tuning-Menü. Nach der Testfahrt klickst du an, was dich stört, und die Liste passt sich an.</p>
+</div></header>
+<nav aria-label="Schritte"><div class="wrap"><a href="#s1" class="on">1. Auswählen</a><a href="#s2">2. Einstellen</a><a href="#s3">3. Verbessern</a></div></nav>
+<main class="wrap">
 
-  <section>
-    <h2><b>2</b>Driftstil</h2>
-    <div class="styles" id="styles"></div>
-  </section>
+<section class="step" id="s1">
+ <h2>Auswählen</h2>
+ <p class="lead">Drei Fragen, mehr brauchst du für den Anfang nicht.</p>
+ <div class="q"><label for="car">Welches Auto?</label><select id="car"></select></div>
+ <div class="q"><h3>Wie willst du fahren?</h3><div class="opts" id="styles"></div></div>
+ <div class="q"><h3>Womit fährst du?</h3><div class="opts" id="inputs"></div></div>
+ <details class="more" id="moreCar"><summary>Mehr Details: PS, Gewicht und Optik</summary>
+  <div class="trio">
+   <label>Leistung in PS<input type="text" inputmode="decimal" id="hp"></label>
+   <label>Gewicht in kg<input type="text" inputmode="decimal" id="kg"></label>
+   <label>Gewicht vorne in %<input type="text" inputmode="decimal" id="front"></label>
+  </div>
+  <p class="small">Leere Felder rechnen mit dem Serienwert vom Händler. Hast du Motor oder Turbo aufgerüstet, trag deine PS ein: Werkstatt, Upgrades, Engine, dort steht „Power“.</p>
+  <p class="small" id="carinfo"></p>
+  <label class="check"><input type="checkbox" id="look"><span>Optik behalten: Fahrzeughöhe und Spurbreite nicht verändern</span></label>
+ </details>
+ <div class="btns"><a class="btn main" href="#s2">Weiter zur Liste</a></div>
+</section>
 
-  <section>
-    <h2><b>3</b>Eingabegerät</h2>
-    <div class="seg" id="input">
-      <button data-v="wheel">Lenkrad</button><button data-v="pad" class="on">Gamepad</button><button data-v="kb">Tastatur</button>
-    </div>
-  </section>
+<section class="step" id="s2">
+ <h2 id="title">Einstellen</h2>
+ <p class="lead">Die Reiter heißen wie im Spiel: Werkstatt, Tuning. Stell einen Wert ein, hak ihn ab, weiter zum nächsten.</p>
+ <div id="oldbox"></div>
+ <div class="bar"><progress id="prog" max="1" value="0" aria-label="Fortschritt"></progress><span id="progtxt"></span></div>
+ <div class="tabs noprint" id="tabs"></div>
+ <div class="rows" id="rows"></div>
+ <div class="box"><p><strong>Zum Schluss:</strong> Beim Verlassen des Tuning-Menüs fragt das Spiel „Apply Changes“. Wähle <strong>Accept</strong>, sonst ist alles weg.</p></div>
+ <details class="more"><summary>Ein Regler geht nicht? Das hilft</summary>
+  <p class="small"><b>Der Regler geht nicht weit genug:</b> Nimm den nächstmöglichen Wert. Oft fehlt noch ein Upgrade am Fahrwerk oder an der Lenkung.</p>
+  <p class="small"><b>Der Regler ist schraffiert:</b> Das verbaute Teil lässt sich nicht einstellen. Einzelne Gänge brauchen ein besseres Getriebe, Final Drive und Lock Coefficient ein besseres Differenzial.</p>
+  <p class="small"><b>Fein verstellen:</b> Regler anklicken, dann mit den Pfeiltasten links und rechts.</p>
+  <p class="small"><b>Serienwert finden:</b> Im Tuning-Menü Z gedrückt halten setzt den ganzen Reiter zurück (Reset current category). Schreib dir vorher auf, was du behalten willst.</p>
+ </details>
+ <div class="btns noprint"><a class="btn main" href="#s3">Testfahrt gemacht</a><button class="btn" id="copy">Als Text kopieren</button><button class="btn" id="share">Link kopieren</button><button class="btn" id="print">Drucken</button></div>
+ <p class="small" id="msg" role="status"></p>
+</section>
 
-  <section>
-    <h2><b>4</b>Aktuelle Werte (aus dem Tuning-Menü)</h2>
-    <div class="note">Trag hier die Werte ein, die im Spiel gerade eingestellt sind (am besten die Serienwerte nach „Reset current category“). Sie werden pro Auto im Browser gespeichert.</div>
-    <div id="form"></div>
-    <div class="btns">
-      <button class="btn sec" id="saveStock">Werte für dieses Auto speichern</button>
-      <button class="btn sec" id="resetStock">Beispielwerte laden</button>
-    </div>
-  </section>
-</div>
-
-<div>
-  <section>
-    <h2 id="resTitle">Ergebnis</h2>
-    <div class="kpi" id="kpi"></div>
-    <div class="tabs noprint" id="tabs"></div>
-    <table id="res"></table>
-    <div id="extra"></div>
-    <div class="btns noprint">
-      <button class="btn" id="copy">Als Text kopieren</button>
-      <button class="btn sec" onclick="window.print()">Drucken / PDF</button>
-      <button class="btn sec" id="showAll">Alle Tabs anzeigen</button>
-    </div>
-  </section>
-  <section>
-    <h2>Feintuning nach der Testfahrt</h2>
-    <table id="fix"></table>
-  </section>
-</div>
+<section class="step" id="s3">
+ <h2>Verbessern</h2>
+ <p class="lead">Was stört dich beim Fahren am meisten? Klick nur eine Sache an, stell den neuen Wert ein und fahr wieder. So merkst du, was wirkt.</p>
+ <div class="opts" id="fixes"></div>
+ <div class="box" id="logbox"><ol id="log"></ol></div>
+ <div class="btns"><button class="btn" id="undo">Letzte Änderung zurück</button><button class="btn" id="clear">Alle Änderungen löschen</button><a class="btn main" href="#s2">Zur Liste</a></div>
+</section>
 </main>
-<footer>
-Inoffizielles Fan-Tool, nicht von CarX Technologies. Funktioniert komplett offline im Browser und sendet keine Daten.<br>
-Grundlage: Parameterbeschreibungen und Physik-Referenzwerte aus den Spieldateien (Version 0.21.8), Reglereinheiten aus dem Tuning-Menü.
-Die Min/Max-Grenzen pro Auto liefert der Server. Lässt ein Regler einen Wert nicht zu, nimm den nächstmöglichen.
-Gewicht, Verteilung und PS trägst du selbst aus dem Spiel ein. Ist ein Feld leer, nimmt der Rechner den Serienwert vom Händler (Spielversion 0.21.8, für 35 Autos abgelesen). Nur für Mercury SI5, Nishimo SI3C und STG206 sind es noch Schätzwerte. Der Radstand ist pro Auto grob hinterlegt.
-</footer>
+<footer><div class="wrap">Inoffizielles Fan-Tool, nicht von CarX Technologies. Läuft im Browser, auch offline, und sendet keine Daten. Alle Werte sind Startpunkte, am Ende entscheidet dein Gefühl. Fahrzeugdaten beim Händler im Spiel abgelesen, Stand 10.12.2026, Version 0.21.8.</div></footer>
 
+<!--PERSONAL-->
 <script>
-// ---------- Fahrzeuge (Namen aus den Spieldateien, Profil geschätzt) ----------
-const CARS = [
- ["bnm_30e","BNM 30E","light","low","short"],["bnm_36e","BNM 36E","mid","mid","mid"],["bnm_b46","BNM B46","mid","mid","mid"],
- ["bnm_bm2","BNM BM2","mid","high","short"],["bnm_m4r","BNM M4R","heavy","high","mid"],["bnm_m92","BNM M92","mid","high","mid"],
- ["covert_cc6","Covert CC6","mid","high","long"],["covert_cmr19","Covert CMR19","heavy","high","long"],["covert_cmr70","Covert CMR70","heavy","mid","long"],
- ["dole_m8r","Dole M8R","heavy","high","long"],["joes_mst20","Joe's MST20","heavy","high","long"],["joes_mst90","Joe's MST90","mid","mid","mid"],
- ["kyoto_e86","Kyoto E86","light","low","short"],["kyoto_g86","Kyoto G86","light","mid","short"],["kyoto_r86","Kyoto R86","light","mid","short"],
- ["kyoto_s80","Kyoto S80","mid","high","mid"],["kyoto_s90","Kyoto S90","mid","high","short"],["kyoto_srr","Kyoto SRR","mid","mid","mid"],
- ["kyoto_tc100","Kyoto TC100","heavy","mid","long"],["kyoto_tm28","Kyoto TM28","mid","mid","mid"],["kyoto_xs100","Kyoto XS100","heavy","mid","long"],
- ["kyoto_ysr","Kyoto YSR","mid","mid","mid"],["mercury_si5","Mercury SI5 (Sayaka Special)","mid","mid","short"],
- ["nishimo_30s","Nishimo 30S","mid","mid","short"],["nishimo_32r","Nishimo 32R","heavy","high","mid"],["nishimo_34r","Nishimo 34R","heavy","high","mid"],
- ["nishimo_35r","Nishimo 35R","heavy","high","mid"],["nishimo_lrl33","Nishimo LRL33","heavy","mid","long"],["nishimo_lrl35","Nishimo LRL35","heavy","mid","long"],
- ["nishimo_s18","Nishimo S18","light","mid","short"],["nishimo_si3","Nishimo SI3","light","mid","short"],["nishimo_si3c","Nishimo SI3C","light","mid","short"],
- ["nishimo_si4","Nishimo SI4","light","mid","short"],["nishimo_si5","Nishimo SI5","light","mid","short"],["nishimo_stg206","Nishimo STG206","heavy","mid","long"],
- ["nishimo_z37","Nishimo Z37","mid","high","short"],["nishimo_z40","Nishimo Z40","mid","high","short"],["vankel_r7d","Vankel R7D","light","mid","short"]
-];
+"use strict";
+// Autos: id, Name, grobe Gewichtsklasse, Leistungsklasse, Radstand (geschätzt)
+const CARS=[["bnm_30e","BNM 30E","short"],["bnm_36e","BNM 36E","mid"],["bnm_b46","BNM B46","mid"],["bnm_bm2","BNM BM2","short"],["bnm_m4r","BNM M4R","mid"],["bnm_m92","BNM M92","mid"],["covert_cc6","Covert CC6","long"],["covert_cmr19","Covert CMR19","long"],["covert_cmr70","Covert CMR70","long"],["dole_m8r","Dole M8R","long"],["joes_mst20","Joe's MST20","long"],["joes_mst90","Joe's MST90","mid"],["kyoto_e86","Kyoto E86","short"],["kyoto_g86","Kyoto G86","short"],["kyoto_r86","Kyoto R86","short"],["kyoto_s80","Kyoto S80","mid"],["kyoto_s90","Kyoto S90","short"],["kyoto_srr","Kyoto SRR","mid"],["kyoto_tc100","Kyoto TC100","long"],["kyoto_tm28","Kyoto TM28","mid"],["kyoto_xs100","Kyoto XS100","long"],["kyoto_ysr","Kyoto YSR","mid"],["mercury_si5","Mercury SI5 (Sayaka Special)","short"],["nishimo_30s","Nishimo 30S","short"],["nishimo_32r","Nishimo 32R","mid"],["nishimo_34r","Nishimo 34R","mid"],["nishimo_35r","Nishimo 35R","mid"],["nishimo_lrl33","Nishimo LRL33","long"],["nishimo_lrl35","Nishimo LRL35","long"],["nishimo_s18","Nishimo S18","short"],["nishimo_si3","Nishimo SI3","short"],["nishimo_si3c","Nishimo SI3C","short"],["nishimo_si4","Nishimo SI4","short"],["nishimo_si5","Nishimo SI5","short"],["nishimo_stg206","Nishimo STG206","long"],["nishimo_z37","Nishimo Z37","short"],["nishimo_z40","Nishimo Z40","short"],["vankel_r7d","Vankel R7D","short"]];
+// Beim Händler abgelesen: kg, % vorne, PS
+const DEALER={covert_cmr70:[1523,54,438],nishimo_30s:[1100,54,266],bnm_30e:[1096,50,225],kyoto_e86:[849,53,136],nishimo_si3:[1123,53,225],joes_mst90:[1348,54,438],kyoto_s80:[1470,53,259],kyoto_srr:[1542,54,259],kyoto_tc100:[1451,54,259],kyoto_tm28:[1424,54,259],nishimo_32r:[1329,54,266],nishimo_lrl33:[1378,54,266],nishimo_lrl35:[1424,53,266],nishimo_s18:[1196,54,225],nishimo_si4:[1218,54,225],vankel_r7d:[1259,50,251],bnm_36e:[1398,53,259],bnm_b46:[1456,54,259],bnm_m92:[1468,54,438],covert_cc6:[1428,54,438],kyoto_xs100:[1423,53,259],nishimo_34r:[1377,55,266],nishimo_si5:[1207,53,225],bnm_bm2:[1525,54,259],covert_cmr19:[1610,54,438],dole_m8r:[1547,55,438],kyoto_g86:[1205,52,225],kyoto_ysr:[1330,54,225],nishimo_35r:[1664,55,445],nishimo_z37:[1535,54,445],bnm_m4r:[1580,54,259],joes_mst20:[1587,54,438],kyoto_r86:[1186,52,225],kyoto_s90:[1509,55,259],nishimo_z40:[1597,54,445]};
+const GUESS={mercury_si5:[1210,53,225],nishimo_si3c:[1150,53,225],nishimo_stg206:[1400,54,266]};
 
-// ---------- Driftstile ----------
-// Geometrie/Druck = absolute Zielwerte, Federn/Dämpfer/Bremsen = Faktor auf deinen aktuellen Wert, Höhe/Spur = Delta in mm
-const STYLES = {
- slow:{name:"Gemütlich / Slow",desc:"40–70 km/h, weich, ruhige Slides",speed:[40,70],
-  steer:56,caster:7,fCam:-5.0,rCam:-1.0,fToe:0.2,rToe:0.3,fP:1.8,rP:2.3,
-  dH:[-4,-10],k:[0.88,0.93],sw:[1.18,0.73],
-  d:{fB:.75,fR:1.09,fFB:.68,fFR:1,rB:1,rR:1.25,rFB:1,rFR:1.11},
-  rTrack:10,fW:15,rW:0,bal:60,brake:.875,hb:1,boost1:70,boost2:100,
-  diff:["Clutch-type","Lock Acceleration 50 % · Lock Deceleration 30 % · Preload 30 N·m (weiche, ruhige Richtungswechsel; im Test bestätigt)"],
-  power:"Ca. 250–330 PS reichen. Den Turbodruck so wählen, dass die PS-Kurve im ECU-Diagramm in diesem Bereich liegt."},
- street:{name:"Street / Touge",desc:"60–100 km/h, ausgewogen",speed:[60,100],
-  steer:58,caster:7.5,fCam:-5.5,rCam:-0.8,fToe:0.0,rToe:0.2,fP:1.9,rP:2.2,
-  dH:[-5,-5],k:[1,1],sw:[1.1,.9],
-  d:{fB:.9,fR:1.05,fFB:.85,fFR:1,rB:1,rR:1.1,rFB:1,rFR:1.05},
-  rTrack:0,fW:10,rW:10,bal:58,brake:1,hb:1,boost1:85,boost2:100,
-  diff:["Clutch-type","Lock Acceleration 85 % · Lock Deceleration 40 % · Preload 100–120 N·m"],
-  power:"Ca. 350–500 PS."},
- comp:{name:"Competition / High-Speed",desc:"90–150 km/h, großer Winkel, viel Grip",speed:[90,150],
-  steer:62,caster:8,fCam:-6.0,rCam:-0.5,fToe:-0.1,rToe:0.1,fP:1.9,rP:2.0,
-  dH:[-8,-8],k:[1.12,1.08],sw:[1.2,1],
-  d:{fB:1.1,fR:1.15,fFB:1,fFR:1.1,rB:1.1,rR:1.15,rFB:1.05,rFR:1.1},
-  rTrack:0,fW:15,rW:20,bal:55,brake:1,hb:1.1,boost1:100,boost2:100,
-  diff:["Welded oder Clutch-type","Lock Acceleration 100 % · Lock Deceleration 50 % (Welded = immer voll gesperrt)"],
-  power:"So viel Leistung, wie du sauber kontrollieren kannst (500+ PS)."},
- tandem:{name:"Tandem / Chase",desc:"präzise, korrigierbar, Abstand halten",speed:[60,110],
-  steer:60,caster:7.5,fCam:-5.5,rCam:-1.0,fToe:0.1,rToe:0.2,fP:1.85,rP:2.15,
-  dH:[-5,-8],k:[1.05,.95],sw:[1.15,.85],
-  d:{fB:.95,fR:1.15,fFB:.9,fFR:1.05,rB:1,rR:1.15,rFB:1,rFR:1.1},
-  rTrack:0,fW:10,rW:10,bal:62,brake:1,hb:1,boost1:90,boost2:100,
-  diff:["Clutch-type","Lock Acceleration 85 % · Lock Deceleration 45 % · Preload 100 N·m"],
-  power:"Ca. 400–550 PS, damit du dem Vordermann folgen kannst."},
- angle:{name:"Big Angle / Show",desc:"maximaler Winkel, Rauch, 40–80 km/h",speed:[40,80],
-  steer:65,caster:6,fCam:-6.5,rCam:-1.5,fToe:0.0,rToe:0.2,fP:1.7,rP:2.4,
-  dH:[-6,-12],k:[.95,.9],sw:[1.2,.7],
-  d:{fB:.85,fR:1.1,fFB:.8,fFR:1,rB:1,rR:1.2,rFB:1,rFR:1.1},
-  rTrack:-10,fW:20,rW:-5,bal:60,brake:.9,hb:1.1,boost1:80,boost2:100,
-  diff:["Welded","Voll gesperrt (100 %). Beide Hinterräder drehen immer gleich schnell."],
-  power:"Ca. 300–450 PS mit viel Drehmoment untenrum."},
- easy:{name:"Einsteiger",desc:"verzeiht Fehler, selbst zentrierend",speed:[40,75],
-  steer:52,caster:8,fCam:-4.5,rCam:-1.5,fToe:0.3,rToe:0.4,fP:1.8,rP:2.1,
-  dH:[0,-5],k:[.95,.9],sw:[1.15,.8],
-  d:{fB:.85,fR:1.2,fFB:.8,fFR:1.05,rB:1,rR:1.2,rFB:1,rFR:1.1},
-  rTrack:10,fW:10,rW:0,bal:60,brake:.85,hb:.9,boost1:60,boost2:85,
-  diff:["Clutch-type","Lock Acceleration 50 % · Lock Deceleration 25 % · Preload 30 N·m"],
-  power:"Ca. 200–300 PS."}
+// k/sw/d/brake/hb = Faktor auf den Serienwert, h/tr/w = mm Unterschied, top = Tempo am Begrenzer im Drift-Gang
+const STYLES={
+ easy:{n:"Einsteiger",t:"Verzeiht Fehler, lenkt von selbst zurück",steer:52,caster:8,fCam:-4.5,rCam:-1.5,fToe:.3,rToe:.4,fP:1.8,rP:2.1,h:[0,-5],k:[.95,.9],sw:[1.15,.8],d:[.85,1.2,.8,1.05,1,1.2,1,1.1],tr:10,w:[10,0],bal:60,brake:.85,hb:.9,b1:60,b2:85,diff:[50,25,30],top:130},
+ slow:{n:"Gemütlich",t:"Langsame, weiche, lange Slides",steer:56,caster:7,fCam:-5,rCam:-1,fToe:.2,rToe:.3,fP:1.8,rP:2.3,h:[-4,-10],k:[.88,.93],sw:[1.18,.73],d:[.75,1.09,.68,1,1,1.25,1,1.11],tr:10,w:[15,0],bal:60,brake:.88,hb:1,b1:70,b2:100,diff:[50,30,30],top:150},
+ street:{n:"Street",t:"Allrounder für Straße und Berg",steer:58,caster:7.5,fCam:-5.5,rCam:-.8,fToe:0,rToe:.2,fP:1.9,rP:2.2,h:[-5,-5],k:[1,1],sw:[1.1,.9],d:[.9,1.05,.85,1,1,1.1,1,1.05],tr:0,w:[10,10],bal:58,brake:1,hb:1,b1:85,b2:100,diff:[85,40,110],top:160},
+ tandem:{n:"Tandem",t:"Dicht folgen, gut korrigierbar",steer:60,caster:7.5,fCam:-5.5,rCam:-1,fToe:.1,rToe:.2,fP:1.85,rP:2.15,h:[-5,-8],k:[1.05,.95],sw:[1.15,.85],d:[.95,1.15,.9,1.05,1,1.15,1,1.1],tr:0,w:[10,10],bal:60,brake:1,hb:1,b1:90,b2:100,diff:[85,45,100],top:160},
+ angle:{n:"Viel Winkel",t:"Maximaler Winkel und Rauch",steer:65,caster:6,fCam:-6.5,rCam:-1.5,fToe:0,rToe:.2,fP:1.7,rP:2.4,h:[-6,-12],k:[.95,.9],sw:[1.2,.7],d:[.85,1.1,.8,1,1,1.2,1,1.1],tr:-10,w:[20,-5],bal:60,brake:.9,hb:1.1,b1:80,b2:100,diff:[100,100,100],top:150},
+ comp:{n:"Wettbewerb",t:"Schnell, viel Grip, für Geübte",steer:62,caster:8,fCam:-6,rCam:-.5,fToe:-.1,rToe:.1,fP:1.9,rP:2,h:[-8,-8],k:[1.12,1.08],sw:[1.2,1],d:[1.1,1.15,1,1.1,1.1,1.15,1.05,1.1],tr:0,w:[15,20],bal:55,brake:1,hb:1.1,b1:100,b2:100,diff:[100,50,100],top:200}
+};
+const INPUTS={pad:["Controller","Etwas weniger Lenkwinkel, ruhiger"],wheel:["Lenkrad","Voller Lenkwinkel"],kb:["Tastatur","Am ruhigsten, lenkt schnell zurück"]};
+
+// key: [Reiter, Achse, Name im Spiel, deutsch, Einheit, Schritt, Stellen, Art, Erklärung, mehr-Wort, weniger-Wort]
+// Art: abs = Zielwert, mul = Faktor, add = Unterschied
+const P={
+ fH:["Springs","v","Height","Höhe vorne","mm",1,0,"add","Tiefer liegt ruhiger, zu tief wird nervös.","höher","tiefer"],
+ fK:["Springs","v","Stiffness","Federhärte vorne","kg/mm",.1,1,"mul","Härter lenkt schärfer ein, weicher ist gutmütiger.","härter","weicher"],
+ fSw:["Springs","v","Sway Bar","Stabilisator vorne","kg/mm",.05,2,"mul","Härter gibt hinten mehr Grip.","härter","weicher"],
+ rH:["Springs","h","Height","Höhe hinten","mm",1,0,"add","Höher macht das Heck leichter und drehfreudiger.","höher","tiefer"],
+ rK:["Springs","h","Stiffness","Federhärte hinten","kg/mm",.1,1,"mul","Weicher gibt hinten mehr Grip.","härter","weicher"],
+ rSw:["Springs","h","Sway Bar","Stabilisator hinten","kg/mm",.05,2,"mul","Weicher gibt hinten mehr Grip und ruhigere Wechsel.","härter","weicher"],
+ fB:["Dampers","v","Bump","Einfedern vorne","N·m/s",50,0,"mul","Bremst das Eintauchen der Front.","mehr","weniger"],
+ fR:["Dampers","v","Rebound","Ausfedern vorne","N·m/s",50,0,"mul","Höher hält das Gewicht länger vorne, niedriger legt sanfter um.","mehr","weniger"],
+ fFB:["Dampers","v","Fast bump","Schnelles Einfedern vorne","N·m/s",50,0,"mul","Für Kerbs und Bodenwellen.","mehr","weniger"],
+ fFR:["Dampers","v","Fast rebound","Schnelles Ausfedern vorne","N·m/s",50,0,"mul","Beruhigt das Rad nach harten Schlägen.","mehr","weniger"],
+ rB:["Dampers","h","Bump","Einfedern hinten","N·m/s",50,0,"mul","Bremst das Einsinken unter Gas.","mehr","weniger"],
+ rR:["Dampers","h","Rebound","Ausfedern hinten","N·m/s",50,0,"mul","Höher beruhigt das Heck beim Wechsel.","mehr","weniger"],
+ rFB:["Dampers","h","Fast bump","Schnelles Einfedern hinten","N·m/s",50,0,"mul","Für Kerbs und Bodenwellen.","mehr","weniger"],
+ rFR:["Dampers","h","Fast rebound","Schnelles Ausfedern hinten","N·m/s",50,0,"mul","Beruhigt das Rad nach harten Schlägen.","mehr","weniger"],
+ caster:["Suspension Geometry","v","Caster Angle","Nachlauf","°",.1,1,"abs","Mehr heißt: Die Lenkung stellt sich schneller selbst zurück."],
+ steer:["Suspension Geometry","v","Steering Angle","Lenkeinschlag","°",1,0,"abs","Mehr erlaubt größere Winkel, lenkt aber nervöser."],
+ fCam:["Suspension Geometry","v","Camber","Sturz vorne","°",.1,1,"abs","Weiter im Minus gibt mehr Grip bei großem Winkel."],
+ fToe:["Suspension Geometry","v","Wheel Toe","Vorspur vorne","°",.1,1,"abs","Plus ist stabil, Minus lenkt direkter ein."],
+ rCam:["Suspension Geometry","h","Camber","Sturz hinten","°",.1,1,"abs","Fast flach gibt gleichmäßigen Grip."],
+ rTrack:["Suspension Geometry","h","Wheelbase","Spurbreite hinten","mm",2,0,"add","Breiter ist stabiler, schmaler dreht leichter.","breiter","schmaler"],
+ rToe:["Suspension Geometry","h","Wheel Toe","Vorspur hinten","°",.1,1,"abs","Plus hält das Heck beim Gasgeben ruhig."],
+ fW:["Tires","v","Tire Width","Reifenbreite vorne","mm",5,0,"add","Breiter gibt mehr Lenk-Grip.","breiter","schmaler"],
+ fP:["Tires","v","Wheel Pressure","Reifendruck vorne","bar",.05,2,"abs","Weniger Druck gibt mehr Grip."],
+ rW:["Tires","h","Tire Width","Reifenbreite hinten","mm",5,0,"add","Breiter gibt mehr Grip, braucht aber mehr Leistung.","breiter","schmaler"],
+ rP:["Tires","h","Wheel Pressure","Reifendruck hinten","bar",.05,2,"abs","Mehr Druck lässt das Heck leichter rutschen."],
+ turbo:["ECU","","Turbine Pressure","Ladedruck","bar",.05,2,"add","Mehr Druck gibt mehr Leistung und mehr Durchdrehen.","mehr","weniger"],
+ b1:["ECU","","Boost limit, 1st gear","Ladedruck im 1. Gang","%",5,0,"abs","Weniger verhindert Durchdrehen beim Anfahren."],
+ b2:["ECU","","Boost limit, 2nd gear","Ladedruck im 2. Gang","%",5,0,"abs","Weniger macht den 2. Gang zahmer."],
+ dA:["Transmission","","Lock Coefficient, Acceleration","Sperre beim Gasgeben","%",1,0,"abs","Mehr hält den Drift unter Gas, weniger ist sanfter."],
+ dD:["Transmission","","Lock Coefficient, Deceleration","Sperre beim Gaswegnehmen","%",1,0,"abs","Weniger macht Richtungswechsel weicher."],
+ dP:["Transmission","","Preload","Vorspannung der Sperre","N·m",1,0,"abs","Weniger lässt die Sperre sanfter greifen."],
+ bal:["Braking System","","Front Brake Balance","Bremsbalance vorne","%",1,0,"abs","Mehr vorne bremst stabiler, weniger hält eher den Winkel."],
+ force:["Braking System","","Brake Force","Bremskraft","N·m",50,0,"mul","Weniger lässt sich im Drift feiner dosieren.","mehr","weniger"],
+ hb:["Braking System","","Handbrake brake force","Handbremse","N·m",50,0,"mul","Mehr leitet leichter ein, aber abrupter.","mehr","weniger"]
+};
+const TABS=["Springs","Dampers","Suspension Geometry","Tires","ECU","Transmission","Braking System"];
+const KEEP={Springs:"Helper Spring",Dampers:"Gas Resistance","Suspension Geometry":"King Pin Inclination, Steering Axis Offset, Tie rod offset und Spacer, vorne auch Wheelbase",Tires:"Profile und Rim Diameter",ECU:"Rev limiter und Antilag",Transmission:"alle anderen Gänge","Braking System":"ABS"};
+
+// Jeder Klick macht genau den nächsten Schritt. [Text, {Regler: Änderung}] ; mul-Regler in Prozent, top = km/h am Begrenzer
+const FIXES={
+ rough:["Ruckt beim Umlegen","Das Heck schnappt hart um",[["Differenzial weicher",{dA:-10,dD:-10,dP:-15}],["Front federt sanfter aus",{fR:-20}],["Stabi hinten weicher",{rSw:-20}]]],
+ limiter:["Klebt im Begrenzer","Motor jault, Tempo fehlt",[["Drift-Gang länger",{top:15}],["Drift-Gang noch länger",{top:15}],["Weniger Ladedruck",{turbo:-.2}]]],
+ spin:["Dreht sich weg","Das Heck überholt dich",[["Mehr Grip hinten durch weniger Druck",{rP:-.15}],["Heck ruhiger beim Gasgeben",{rToe:.1}],["Heck federt ruhiger aus",{rR:10}]]],
+ grip:["Zu viel Grip","Das Heck will nicht rutschen",[["Mehr Reifendruck hinten",{rP:.2}],["Weniger Vorspur hinten",{rToe:-.1}],["Noch mehr Reifendruck hinten",{rP:.2}]]],
+ dies:["Drift stirbt ab","Das Auto stellt sich gerade",[["Heck rutscht leichter",{rP:.1}],["Sperre unter Gas fester",{dA:10}],["Mehr Ladedruck",{turbo:.1}]]],
+ pull:["Zieht in die Kurve","Lenkt mehr ein, als du willst",[["Mehr Vorspur vorne",{fToe:.2}],["Stabi vorne härter",{fSw:15}],["Etwas mehr Druck vorne",{fP:.1}]]],
+ push:["Schiebt geradeaus","Die Front will nicht mit",[["Weniger Druck vorne",{fP:-.1}],["Mehr Sturz vorne",{fCam:-.5}],["Weniger Vorspur vorne",{fToe:-.1}]]],
+ nervous:["Lenkung nervös","Zuckt bei kleinen Bewegungen",[["Weniger Lenkeinschlag",{steer:-3}],["Vorderfedern weicher",{fK:-6}],["Mehr Vorspur vorne",{fToe:.1}]]],
+ weak:["Zu wenig Kraft","Kommt nicht aus dem Knick",[["Drift-Gang kürzer",{top:-15}],["Mehr Ladedruck",{turbo:.2}]]],
+ brake:["Bremse zu stark","Im Drift kaum dosierbar",[["Weniger Bremskraft",{force:-30}],["Noch weniger Bremskraft",{force:-30}],["Bremsbalance weiter nach hinten",{bal:-5}]]],
+ angle:["Zu wenig Winkel","Lenkung ist am Anschlag",[["Mehr Lenkeinschlag",{steer:3}],["Mehr Sturz vorne",{fCam:-.5}]]],
+ bounce:["Hüpft über Kerbs","Springt bei Bodenwellen",[["Weicher bei harten Schlägen",{fFB:-20,rFB:-20}],["Insgesamt weicher einfedern",{fB:-10,rB:-10}]]]
 };
 
-const WHY = {
- fH:"Etwas tiefer = ruhigere Gewichtsverlagerung. Zu tief macht das Auto nervös.",
- rH:"Hinten tiefer = weniger Gewicht auf der Front, das Heck wird träger.",
- fK:"Laut Spiel: harte Vorderfedern = schärfere Lenkung und mehr Stabilität.",
- rK:"Laut Spiel: härtere Hinterfedern = weniger Grip hinten.",
- fSw:"Laut Spiel: mehr Stabi-Steifigkeit vorne = mehr Grip hinten.",
- rSw:"Laut Spiel: mehr Stabi-Steifigkeit hinten = weniger Grip hinten.",
- fB:"Bump: höher = stabiler, zu hoch = die Federung wird träge.",
- fR:"Rebound: höher = das Gewicht bleibt länger auf der belasteten Seite.",
- fFB:"Fast bump: dämpft schnelle Bewegungen und Bodenwellen.",
- fFR:"Fast rebound: mehr Stabilität bei schnellen Wechseln.",
- caster:"Höher = die Lenkung fängt schneller selbst zurück, zu hoch kostet Front-Grip.",
- steer:"Mehr Lenkwinkel = größere Winkel haltbar, aber nervöser.",
- fCam:"Mehr negativer Sturz = mehr Grip bei großen Winkeln, weniger bei kleinen.",
- rCam:"Hinten fast flach = konstanter, vorhersehbarer Grip.",
- fToe:"Positiv = stabiler, untersteuert mehr. Negativ = direktere Lenkung, übersteuert mehr.",
- rToe:"Positiv = stabil beim Gasgeben. Negativ = leichteres Einleiten.",
- rTrack:"Hinten schmaler als vorne = neigt zum Übersteuern. Hinten breiter = untersteuert.",
- fW:"Breiter = mehr Grip, braucht aber mehr Leistung.",
- fP:"Weniger Druck = mehr Grip und eine sauberere Front.",
- rP:"Mehr Druck = weniger Grip, das Heck gleitet leichter.",
- bal:"Mehr vorne = stabiler beim Bremsen im Slide.",
- force:"Weniger = sanfteres Bremsen im Drift.",
- hb:"Stärker = leichteres Einleiten, aber abrupter.",
- boost1:"Begrenzt den Ladedruck im 1. Gang, damit das Heck beim Anfahren nicht ausbricht.",
- boost2:"Ladedruck im 2. Gang (Drift-Gang).",
- turbo:"Laut Spiel: mehr Druck = mehr Leistung. Die Zielleistung steht unten.",
- fTrack:"Vorne bleibt; gesteuert wird das Verhältnis über die Hinterachse."
-};
-WHY.rB=WHY.fB;WHY.rR=WHY.fR;WHY.rFB=WHY.fFB;WHY.rFR=WHY.fFR;
-
-// ---------- Formular / Beispielwerte (aus den Screenshots) ----------
-const FIELDS = [
- ["Springs",[["Height","fH","rH","mm"],["Stiffness","fK","rK","kg/mm"],["Sway Bar","fSw","rSw","kg/mm"]]],
- ["Dampers",[["Bump","fB","rB","N·m/s"],["Rebound","fR","rR","N·m/s"],["Fast bump","fFB","rFB","N·m/s"],["Fast rebound","fFR","rFR","N·m/s"]]],
- ["Suspension Geometry",[["Camber","fCam","rCam","°"],["Wheelbase (Spurbreite)","fTrack","rTrack","mm"],["Wheel Toe","fToe","rToe","°"],["Caster Angle","caster",null,"°"],["Steering Angle","steer",null,"°"]]],
- ["Tires",[["Tire Width","fW","rW","mm"],["Wheel Pressure","fP","rP","bar"]]],
- ["ECU",[["Turbine Pressure","turbo",null,"bar"],["Rev limiter","limiter",null,"rpm"],["Boost limit 1st gear","boost1",null,"%"],["Boost limit 2nd gear","boost2",null,"%"]]],
- ["Transmission",[["2. Gang Endgeschw. am Begrenzer","g2top",null,"km/h"],["Gänge 1–6 (Komma-getrennt)","gears",null,""]]],
- ["Braking System",[["Front Brake Balance","bal",null,"%"],["Brake Force","force",null,"N·m"],["Handbrake brake force","hb",null,"N·m"]]]
-];
-const EXAMPLE = {fH:132,rH:160,fK:8.85,rK:3.75,fSw:2.55,rSw:2.45,fB:6000,rB:2900,fR:7800,rR:4000,fFB:3700,rFB:1450,fFR:5500,rFR:3150,
- fCam:-5.5,rCam:-2,fTrack:80,rTrack:60,fToe:0,rToe:0,caster:5,steer:65,fW:210,rW:205,fP:2,rP:2,turbo:0.5,limiter:8000,boost1:100,boost2:100,
- g2top:100,gears:"3.83, 2.36, 1.68, 1.31, 1, 0.79",bal:60,force:8000,hb:8000};
-
-const LIMITS = {}; // Reglergrenzen hÃ¤ngen vom Teilestand ab und werden nicht vorgegeben
-const CARINFO = {};
-
-const $ = s => document.querySelector(s);
-const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}};
-let state = {car:"nishimo_lrl33", style:"slow", input:"pad", tab:"Springs", all:false};
-
-function buildUI(){
- const sel=$("#car");
- CARS.slice().sort((a,b)=>a[1].localeCompare(b[1])).forEach(c=>{const o=document.createElement("option");o.value=c[0];o.textContent=c[1];sel.appendChild(o)});
- sel.value=state.car;
- const st=$("#styles");
- for(const [k,s] of Object.entries(STYLES)){
-  const d=document.createElement("div");d.className="style"+(k===state.style?" on":"");d.dataset.k=k;
-  d.innerHTML=`<b>${s.name}</b><small>${s.desc}</small>`;
-  d.onclick=()=>{state.style=k;document.querySelectorAll(".style").forEach(x=>x.classList.toggle("on",x.dataset.k===k));render()};
-  st.appendChild(d);
- }
- document.querySelectorAll("#input button").forEach(b=>b.onclick=()=>{state.input=b.dataset.v;document.querySelectorAll("#input button").forEach(x=>x.classList.toggle("on",x===b));render()});
- const f=$("#form");
- FIELDS.forEach(([cat,rows],i)=>{
-  const det=document.createElement("details");if(i<3)det.open=true;
-  let h=`<summary>${cat}</summary><div class="in"><div class="grid2"><span class="h"></span><span class="h">${rows.some(r=>r[2])?"Vorne":""}</span><span class="h">${rows.some(r=>r[2])?"Hinten":""}</span>`;
-  rows.forEach(([lab,a,b,u])=>{
-   const t=a==="gears"?"text":"number";
-   h+=`<span>${lab} <span class="why">${u}</span></span><input id="i_${a}" type="${t}" step="any">${b?`<input id="i_${b}" type="number" step="any">`:"<span></span>"}`;
-  });
-  det.innerHTML=h+"</div></div>";f.appendChild(det);
- });
- f.addEventListener("input",render);
- ["kg","front","hp"].forEach(id=>$("#"+id).addEventListener("input",()=>{saveCarData();render()}));
- sel.onchange=()=>{state.car=sel.value;loadCar();render()};
- $("#saveStock").onclick=()=>{const ok=store.set("carx_stock_"+state.car,JSON.stringify(readForm()));$("#saveStock").textContent=ok?"Gespeichert ✓":"Speichern nicht möglich";setTimeout(()=>$("#saveStock").textContent="Werte für dieses Auto speichern",1500)};
- $("#resetStock").onclick=()=>{fillForm(EXAMPLE);render()};
- $("#copy").onclick=copyText;
- $("#showAll").onclick=()=>{state.all=!state.all;$("#showAll").textContent=state.all?"Nach Tabs anzeigen":"Alle Tabs anzeigen";render()};
- const tabs=$("#tabs");
- ["Springs","Dampers","Suspension Geometry","Tires","ECU","Transmission","Braking System","Differential"].forEach(t=>{
-  const b=document.createElement("button");b.textContent=t;b.onclick=()=>{state.tab=t;state.all=false;$("#showAll").textContent="Alle Tabs anzeigen";render()};tabs.appendChild(b)});
- const fx=[["Heck bricht zu schnell aus","Spur hinten +0,1°, Reifendruck hinten −0,1 bar, Stabi hinten −0,2 kg/mm"],
-  ["Slide stirbt ab / zu wenig Winkel","Reifendruck hinten +0,1 bar, kürzer übersetzen oder einen Gang runter, Turbo +0,1 bar"],
-  ["Auto dreht sich beim Umsetzen","Rebound hinten +500, Caster +0,5°, Lenkwinkel −2°"],
-  ["Front schiebt im großen Winkel","Sturz vorne −0,5°, Reifendruck vorne −0,1 bar, Vorspur vorne −0,1°"],
-  ["Lenkung zu nervös","Caster +0,5–1°, Lenkwinkel −3°, Federhärte vorne −0,5 kg/mm"],
-  ["Lenkung zu träge / zieht nicht zurück","Caster +1°, Vorspur vorne +0,1°"],
-  ["Hüpft über Kerbs / Bodenwellen","Fast bump −20 %, Höhe +5 mm"]];
- $("#fix").innerHTML="<tr><th>Problem</th><th>Änderung</th></tr>"+fx.map(r=>`<tr><td>${r[0]}</td><td class="why" style="font-size:13px">${r[1]}</td></tr>`).join("");
-}
-function readForm(){const o={};document.querySelectorAll("#form input").forEach(i=>{const k=i.id.slice(2);o[k]=i.type==="number"?(i.value===""?null:parseFloat(i.value)):i.value});return o}
-function fillForm(v){document.querySelectorAll("#form input").forEach(i=>{const k=i.id.slice(2);i.value=v[k]??""})}
-// Schätzwerte, wenn der Nutzer nichts einträgt (aus dem groben Profil der Fahrzeugliste)
-const EST = {kg:{light:1150,mid:1280,heavy:1400}, hp:{low:220,mid:350,high:500}};
-// Serienwerte vom Car Dealer im Spiel abgelesen (10.12.2026): [kg, % vorne, PS]
-const STOCK = {
- covert_cmr70:[1523,54,438],nishimo_30s:[1100,54,266],bnm_30e:[1096,50,225],kyoto_e86:[849,53,136],
- nishimo_si3:[1123,53,225],joes_mst90:[1348,54,438],kyoto_s80:[1470,53,259],kyoto_srr:[1542,54,259],
- kyoto_tc100:[1451,54,259],kyoto_tm28:[1424,54,259],nishimo_32r:[1329,54,266],nishimo_lrl33:[1378,54,266],
- nishimo_lrl35:[1424,53,266],nishimo_s18:[1196,54,225],nishimo_si4:[1218,54,225],vankel_r7d:[1259,50,251],
- bnm_36e:[1398,53,259],bnm_b46:[1456,54,259],bnm_m92:[1468,54,438],covert_cc6:[1428,54,438],
- kyoto_xs100:[1423,53,259],nishimo_34r:[1377,55,266],nishimo_si5:[1207,53,225],bnm_bm2:[1525,54,259],
- covert_cmr19:[1610,54,438],dole_m8r:[1547,55,438],kyoto_g86:[1205,52,225],kyoto_ysr:[1330,54,225],
- nishimo_35r:[1664,55,445],nishimo_z37:[1535,54,445],bnm_m4r:[1580,54,259],joes_mst20:[1587,54,438],
- kyoto_r86:[1186,52,225],kyoto_s90:[1509,55,259],nishimo_z40:[1597,54,445]
-};
-const MEASURED = {};
-function carData(){
- const c=CARS.find(x=>x[0]===state.car), st=STOCK[state.car], num=id=>{const x=parseFloat($("#"+id).value);return isNaN(x)?null:x};
- const kg=num("kg"), front=num("front"), hp=num("hp");
- const src=st?"Serie":"geschätzt";
- return {kg:kg??(st?st[0]:EST.kg[c[2]]), front:front??(st?st[1]:53), hp:hp??(st?st[2]:EST.hp[c[3]]), wb:c[4],
-  est:{kg:kg==null&&src,front:front==null&&src,hp:hp==null&&src}};
-}
-function saveCarData(){store.set("carx_car_"+state.car,JSON.stringify({kg:$("#kg").value,front:$("#front").value,hp:$("#hp").value}))}
-function loadCar(){
- const c=CARS.find(x=>x[0]===state.car);
- const sv=store.get("carx_car_"+state.car), d=sv?JSON.parse(sv):(MEASURED[state.car]||{});
- $("#kg").value=d.kg??"";$("#front").value=d.front??"";$("#hp").value=d.hp??"";
- const st=STOCK[state.car];
- $("#kg").placeholder=st?"Serie: "+st[0]:"z. B. "+EST.kg[c[2]];$("#front").placeholder=st?"Serie: "+st[1]:"z. B. 53";$("#hp").placeholder=st?"Serie: "+st[2]:"z. B. "+EST.hp[c[3]];
- const s=store.get("carx_stock_"+state.car);fillForm(s?JSON.parse(s):EXAMPLE);
-}
-
-// ---------- Rechenlogik ----------
-const r2=(x,s)=>Math.round(x/s)*s;
+const $=s=>document.querySelector(s), PERSONAL=window.PERSONAL||{}, NS=window.PERSONAL?"carx2p_":"carx2_";
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const num=s=>{if(s==null||String(s).trim()==="")return null;const x=Number(String(s).trim().replace(",","."));return Number.isFinite(x)?x:null};
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
-function compute(){
- const S=STYLES[state.style], v=readForm(), D=carData(), B=D.wb, I=state.input;
- let steer=S.steer, caster=S.caster, fToe=S.fToe, rToe=S.rToe, fP=S.fP, rP=S.rP, kM=1, rebM=1, boost1=S.boost1, fkM=1;
- // Gewicht: stufenlos. 1250 kg = neutral, pro 100 kg ±1,5 % Federhärte, schwere Autos etwas mehr Rebound
- const wN=clamp((D.kg-1250)/100,-4,4);
- kM*=1+.015*wN; rebM*=1+.01*Math.max(0,wN); fP-=.0125*Math.abs(wN)*(wN<0?1:.5); if(wN<0) rP+=.0125*wN;
- // Leistungsgewicht (kg pro PS): wie stark das Heck unter Gas wegwill
- const kgPs=D.kg/D.hp, pN=clamp((4.2-kgPs)/1.5,-1.5,1.5); // >0 = viel Leistung fürs Gewicht
- rP-=.1*pN; boost1-=Math.max(0,10*pN);
- // Gewichtsverteilung: frontlastig = Front etwas straffer, damit sie in der Verlagerung nicht wegtaucht
- const fN=clamp((D.front-52)/4,-1.5,1.5); fkM*=1+.03*fN;
- if(B==="short"){caster+=.5;steer-=2;rToe+=.1}
- if(B==="long"){steer+=2;rToe-=.05}
- if(I==="pad"){steer-=4;caster+=.5}
- if(I==="kb"){steer-=6;caster+=1;fToe+=.1}
- steer=clamp(steer,40,70);boost1=clamp(boost1,40,100);
- const out=[];
- const L=LIMITS[state.car]||{};
- const add=(tab,name,cur,nw,unit,key,dec)=>{
-  const lim=L[key]||(/^[fr](B|R|FB|FR)$/.test(key)?L.damp:null);
-  let capped=false;
-  if(lim&&nw!=null){const c=clamp(nw,lim[0],lim[1]);capped=c!==nw;nw=c}
-  out.push({tab,name,cur,nw,unit,key,dec,lim,capped});
- };
- const m=(x,f,s)=>x==null?null:r2(x*f,s);
- const dd=(x,d,s)=>x==null?null:r2(x+d,s);
- // Springs
- add("Springs","Front · Height",v.fH,dd(v.fH,S.dH[0],1),"mm","fH",0);
- add("Springs","Front · Stiffness",v.fK,m(v.fK,S.k[0]*kM*fkM,.05),"kg/mm","fK",2);
- add("Springs","Front · Sway Bar",v.fSw,m(v.fSw,S.sw[0],.05),"kg/mm","fSw",2);
- add("Springs","Rear · Height",v.rH,dd(v.rH,S.dH[1],1),"mm","rH",0);
- add("Springs","Rear · Stiffness",v.rK,m(v.rK,S.k[1]*kM,.05),"kg/mm","rK",2);
- add("Springs","Rear · Sway Bar",v.rSw,m(v.rSw,S.sw[1],.05),"kg/mm","rSw",2);
- // Dampers
- [["fB","Front · Bump",1],["fR","Front · Rebound",rebM],["fFB","Front · Fast bump",1],["fFR","Front · Fast rebound",rebM],
-  ["rB","Rear · Bump",1],["rR","Rear · Rebound",rebM],["rFB","Rear · Fast bump",1],["rFR","Rear · Fast rebound",rebM]]
-  .forEach(([k,n,x])=>add("Dampers",n,v[k],m(v[k],S.d[k]*x,50),"N·m/s",k,0));
- // Geometry
- add("Suspension Geometry","Front · Caster Angle",v.caster,r2(caster,.5),"°","caster",1);
- add("Suspension Geometry","Front · Steering Angle",v.steer,Math.round(steer),"°","steer",0);
- add("Suspension Geometry","Front · Camber",v.fCam,r2(S.fCam,.1),"°","fCam",1);
- add("Suspension Geometry","Front · Wheelbase (Spurbreite)",v.fTrack,v.fTrack,"mm","fTrack",0);
- add("Suspension Geometry","Front · Wheel Toe",v.fToe,r2(fToe,.05),"°","fToe",2);
- add("Suspension Geometry","Rear · Camber",v.rCam,r2(S.rCam,.1),"°","rCam",1);
- add("Suspension Geometry","Rear · Wheelbase (Spurbreite)",v.rTrack,dd(v.rTrack,S.rTrack,1),"mm","rTrack",0);
- add("Suspension Geometry","Rear · Wheel Toe",v.rToe,r2(rToe,.05),"°","rToe",2);
- // Tires
- add("Tires","Front · Tire Width",v.fW,dd(v.fW,S.fW,5),"mm","fW",0);
- add("Tires","Front · Wheel Pressure",v.fP,r2(fP,.05),"bar","fP",2);
- add("Tires","Rear · Tire Width",v.rW,dd(v.rW,S.rW,5),"mm","fW",0);
- add("Tires","Rear · Wheel Pressure",v.rP,r2(rP,.05),"bar","rP",2);
- // ECU
- add("ECU","Turbine Pressure",v.turbo,v.turbo,"bar","turbo",2);
- add("ECU","Boost limit, 1st gear",v.boost1,boost1,"%","boost1",0);
- add("ECU","Boost limit, 2nd gear",v.boost2,S.boost2,"%","boost2",0);
- // Brakes
- add("Braking System","Front Brake Balance",v.bal,S.bal,"%","bal",0);
- add("Braking System","Brake Force",v.force,m(v.force,S.brake,250),"N·m","force",0);
- add("Braking System","Handbrake brake force",v.hb,m(v.hb,S.hb,250),"N·m","hb",0);
- return {S,v,out};
-}
+const snap=(x,s)=>{const r=Math.round(x/s+1e-9)*s;return Math.abs(r)<1e-9?0:+r.toFixed(4)};
+const fmt=(x,d)=>x.toFixed(d).replace(".",",").replace("-","−");
+const db={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 
-function gearing(S,v){
- const gears=String(v.gears||"").split(/[,;\s]+/).map(parseFloat).filter(x=>x>0);
- if(!v.g2top||!v.limiter||gears.length<2) return `<div class="tip">Für die Übersetzungsanalyse die Endgeschwindigkeit des 2. Gangs (aus dem Diagramm im Transmission-Tab), den Drehzahlbegrenzer und die Gangstufen eintragen.</div>`;
- const lim=v.limiter, lo=.55*lim, hi=.8*lim, maxV=Math.max(160,S.speed[1]*1.3);
- let best=-1,bestOv=-1,rows="";
- const tops=gears.map(g=>v.g2top*gears[1]/g);
- tops.forEach((t,i)=>{const a=t*lo/lim,b=t*hi/lim;const ov=Math.max(0,Math.min(b,S.speed[1])-Math.max(a,S.speed[0]))/(S.speed[1]-S.speed[0]);if(ov>bestOv+.05){bestOv=ov;best=i}});
- tops.forEach((t,i)=>{const a=t*lo/lim,b=t*hi/lim;
-  rows+=`<tr><td${i===best?' class="best"':''}>${i+1}. Gang${i===best?" ★":""}</td><td class="v">${Math.round(a)}–${Math.round(b)} km/h</td><td style="width:45%"><div class="gearbar"><i class="t" style="left:${S.speed[0]/maxV*100}%;width:${(S.speed[1]-S.speed[0])/maxV*100}%"></i><i style="left:${Math.min(100,a/maxV*100)}%;width:${Math.max(0,Math.min(100,b/maxV*100)-Math.min(100,a/maxV*100))}%;opacity:.9"></i></div></td></tr>`});
- const t=tops[best], center=(S.speed[0]+S.speed[1])/2, gc=t*((lo+hi)/2)/lim, f=gc/center;
- let adv;
- if(f>1.12) adv=`Der beste Gang ist für diesen Stil etwas zu lang. Gang ${best+1} auf ca. <b>${(gears[best]*f).toFixed(2).replace(".",",")}</b> verkürzen (wenn das Getriebe es erlaubt), oder kleinere Reifen/Felgen fahren.`;
- else if(f<.88) adv=`Der beste Gang ist für diesen Stil etwas zu kurz. Gang ${best+1} auf ca. <b>${(gears[best]*f).toFixed(2).replace(".",",")}</b> verlängern, oder einen Gang höher fahren.`;
- else adv=`Die Übersetzung passt: Im <b>${best+1}. Gang</b> liegst du mitten im Zielbereich.`;
- return `<table style="margin-top:14px"><tr><th colspan="3">Übersetzung · Driftband ${Math.round(lo)}–${Math.round(hi)} rpm · Ziel ${S.speed[0]}–${S.speed[1]} km/h (rot)</th></tr>${rows}</table><div class="tip">${adv}<br><span class="why">Getriebe-Regler schraffiert = beim verbauten Getriebe gesperrt; nur ein Getriebe-Upgrade schaltet sie frei.</span></div>`;
+let S=Object.assign({car:"nishimo_s18",style:"slow",input:"pad",look:false,tab:"Springs"},PERSONAL.start,db.get(NS+"state"));
+let C; // Daten zum gewählten Auto
+function loadCar(){
+ const p=(PERSONAL.cars||{})[S.car]||{}, old=db.get("carx_car_"+S.car)||{};
+ C=Object.assign({hp:old.hp||p.hp||"",kg:old.kg||"",front:old.front||"",base:Object.assign({},p.base),done:{},fixes:[],gear:"2",ratio:"",next:"",fd:"",cur:"",want:""},p.gear,db.get(NS+"car_"+S.car));
+ C.fixes=C.fixes.filter(f=>FIXES[f]);
 }
-
-function fmt(x,d){return x==null||isNaN(x)?"–":Number(x).toFixed(d).replace(".",",")}
-function render(){
- const {S,v,out}=compute();
- const carName=CARS.find(c=>c[0]===state.car)[1];
- {const D=carData(), kp=D.kg/D.hp, e=k=>D.est[k]?` <span class="why">(${D.est[k]==="Serie"?"Serienwert":"geschätzt"})</span>`:'';
-  const wTxt=D.kg<1150?"leicht":D.kg<1300?"mittel":"schwer";
-  const pTxt=kp>5?"eher schwach motorisiert: das Heck kommt nur mit Schwung, Reifen hinten etwas härter":kp>3.5?"ausgewogen":"sehr stark für sein Gewicht: Heck dreht unter Gas leicht durch, deshalb hinten weniger Druck und weniger Boost im 1. Gang";
-  const fTxt=D.front>=54?"frontlastig: Front etwas straffer":D.front<50?"hecklastig: dreht leicht ein":"ausgeglichen";
-  const wbTxt={short:"kurz (wendig, nervöser)",mid:"mittel",long:"lang (ruhig, träger)"}[D.wb];
-  $("#carclass").innerHTML=`<b>So rechnet der Rechner:</b> ${Math.round(D.kg)} kg${e("kg")} = <b>${wTxt}</b> · ${Math.round(D.front)}/${Math.round(100-D.front)}${e("front")} = <b>${fTxt}</b><br>`+
-   `${Math.round(D.hp)} PS${e("hp")} → <b>${kp.toFixed(1).replace(".",",")} kg pro PS</b> = ${pTxt}<br>`+
-   `<span class="why">Faustregel kg/PS: über 5 = schwach · 3,5–5 = normal · unter 3,5 = sehr stark. Radstand: ${wbTxt} (fest pro Auto hinterlegt, wird im Spiel nicht angezeigt).</span>`;}
- $("#resTitle").innerHTML=`Ergebnis · <span style="color:#fff">${carName}</span> · <span style="color:var(--acc)">${S.name}</span>`;
- $("#kpi").innerHTML=`<div><small>Ziel-Tempo</small><b>${S.speed[0]}–${S.speed[1]} km/h</b></div><div><small>Differential</small><b>${S.diff[0]}</b></div><div><small>Leistung</small><b>${(S.power.match(/\d[\d–+]*\s*PS/)||[S.power])[0]}</b></div><div><small>Eingabe</small><b>${{wheel:"Lenkrad",pad:"Gamepad",kb:"Tastatur"}[state.input]}</b></div>`+(CARINFO[state.car]?`<div style="grid-column:1/-1"><small>Echte Fahrzeugdaten</small><b style="font-size:13px">${CARINFO[state.car]}</b></div>`:"");
- document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",!state.all&&b.textContent===state.tab));
- const tabsToShow=state.all?["Springs","Dampers","Suspension Geometry","Tires","ECU","Transmission","Braking System","Differential"]:[state.tab];
- let h="<tr><th>Parameter</th><th>Jetzt</th><th>Neu</th><th>Warum</th></tr>", extra="";
- tabsToShow.forEach(t=>{
-  if(state.all) h+=`<tr><td colspan="4" class="sub">${t}</td></tr>`;
-  if(t==="Transmission"){ if(state.all) h+=`<tr><td colspan="4">${gearing(S,v)}</td></tr>`; else extra=gearing(S,v); return; }
-  if(t==="Differential"){ h+=`<tr><td>Sperrentyp</td><td class="v">–</td><td class="v new">${S.diff[0]}</td><td class="why">Viscous = weich, Clutch-type = einstellbar, Welded = immer gesperrt.</td></tr><tr><td>Einstellung</td><td class="v">–</td><td class="v new" style="white-space:normal">${S.diff[1]}</td><td class="why">Laut Spiel: höhere Sperre unter Last = das Auto verliert im Drift leichter den Grip; die Sperre im Schub stabilisiert beim Verzögern. Hat das Auto keinen Diff-Tab, hängt die Sperre am verbauten Teil (Swap &amp; Tuning Stand).</td></tr>`; return; }
-  out.filter(r=>r.tab===t).forEach(r=>{
-   const c=r.cur, n=r.nw; let cls="same", arrow="=";
-   if(c!=null&&n!=null&&Math.abs(n-c)>1e-6){cls=n>c?"up":"down";arrow=n>c?"▲":"▼"}
-   const limTxt=r.lim?`<br><span style="opacity:.7">Im Spiel möglich: ${fmt(r.lim[0],r.dec)} bis ${fmt(r.lim[1],r.dec)} ${r.unit}${r.capped?" · auf Grenze gesetzt":""}</span>`:"";
-   h+=`<tr><td>${r.name}</td><td class="v">${fmt(c,r.dec)} ${r.unit}</td><td class="v new ${cls}">${arrow} ${fmt(n,r.dec)} ${r.unit}</td><td class="why">${WHY[r.key]||""}${limTxt}</td></tr>`;
-  });
-  if(t==="ECU") h+=`<tr><td colspan="4" class="why">Leistung: ${S.power}</td></tr>`;
- });
- $("#res").innerHTML=h;
- $("#extra").innerHTML=extra+(state.all||state.tab==="Springs"?`<div class="tip"><b>Fahrstil-Tipp (${S.name}):</b><ul>${tipFor(state.style)}</ul></div>`:"");
+function save(){db.set(NS+"state",S);db.set(NS+"car_"+S.car,C)}
+function readUrl(){
+ const q=new URLSearchParams(location.search);if(!q.has("car")&&!q.has("style"))return;
+ if(CARS.some(c=>c[0]===q.get("car")))S.car=q.get("car");
+ if(Object.hasOwn(STYLES,q.get("style")))S.style=q.get("style");
+ if(Object.hasOwn(INPUTS,q.get("input")))S.input=q.get("input");
+ loadCar();
+ if(q.has("fix"))C.fixes=limitFixes(q.get("fix").split(",").filter(f=>Object.hasOwn(FIXES,f)));
 }
-function tipFor(k){return {
- slow:"<li>Im 2. Gang anrollen, Handbremse antippen.</li><li>50–70 % Gas halten, den Winkel mit dem Gas steuern.</li>",
- street:"<li>Per Gewichtsverlagerung (Feint) einleiten, Handbremse nur bei engen Kehren.</li><li>Gas eher progressiv geben.</li>",
- comp:"<li>Mit Tempo per Feint oder Bremse einleiten, dann Vollgas.</li><li>Den Winkel mit Lenkung und kurzen Bremsimpulsen korrigieren.</li>",
- tandem:"<li>Mit der Bremse den Abstand regeln (Brake force limit ~0,6 in den Einstellungen).</li><li>Die Linie des Vordermanns spiegeln, nicht sein Tempo.</li>",
- angle:"<li>Früh und mit viel Lenkwinkel einleiten, dann mit dem Gas am Begrenzer spielen.</li><li>Ein Welded-Diff braucht Gefühl beim Lupfen.</li>",
- easy:"<li>Stabilisation in den Einstellungen auf mittel oder hoch.</li><li>Erst Donuts und Achten üben, dann Kurven.</li>"}[k]}
+function limitFixes(a){const n={};return a.filter(f=>(n[f]=(n[f]||0)+1)<=FIXES[f][2].length)}
+const carName=()=>CARS.find(c=>c[0]===S.car)[1];
+function carData(){const d=DEALER[S.car]||GUESS[S.car];const v=(x,a,b,i)=>{const n=num(x);return n==null?d[i]:clamp(n,a,b)};
+ return{kg:v(C.kg,500,3000,0),front:v(C.front,30,70,1),hp:v(C.hp,50,2500,2),wb:CARS.find(c=>c[0]===S.car)[2]}}
 
-function copyText(){
- const {S,out}=compute();const carName=CARS.find(c=>c[0]===state.car)[1];
- let t=`CarX Tuning · ${carName} · ${S.name}\n`;let last="";
- out.forEach(r=>{if(r.tab!==last){t+=`\n[${r.tab}]\n`;last=r.tab}t+=`${r.name}: ${fmt(r.nw,r.dec)} ${r.unit}\n`});
- t+=`\n[Differential]\n${S.diff[0]} – ${S.diff[1]}\n`;
- navigator.clipboard.writeText(t).then(()=>{$("#copy").textContent="Kopiert ✓";setTimeout(()=>$("#copy").textContent="Als Text kopieren",1500)});
-}
+// Summe der Verbesserungen: Prozent multiplizieren sich, Rest addiert sich
+function fixSum(list){const add={},mul={},seen={};
+ list.forEach(f=>{const i=seen[f]=(seen[f]??-1)+1;for(const[k,x]of Object.entries(FIXES[f][2][i][1])){if(P[k]&&P[k][7]==="mul")mul[k]=(mul[k]||1)*(1+x/100);else add[k]=(add[k]||0)+x}});
+ return{add,mul}}
 
-// Link-Parameter: ?car=kyoto_e86&style=street&input=wheel&tab=all (zum Teilen)
-(function(){const q=new URLSearchParams(location.search);
- if(q.get("car")&&CARS.some(c=>c[0]===q.get("car")))state.car=q.get("car");
- if(q.get("style")&&STYLES[q.get("style")])state.style=q.get("style");
- if(["wheel","pad","kb"].includes(q.get("input")))state.input=q.get("input");
- if(q.get("tab")==="all")state.all=true;})();
-buildUI();loadCar();
-document.querySelectorAll("#input button").forEach(x=>x.classList.toggle("on",x.dataset.v===state.input));
-if(state.all)$("#showAll").textContent="Nach Tabs anzeigen";
-render();
+function compute(list=C.fixes){
+ const s=STYLES[S.style],D=carData(),F=fixSum(list);
+ const w=clamp((D.kg-1250)/100,-4,4), p=clamp((4.2-D.kg/D.hp)/1.5,-1.5,1.5), f=clamp((D.front-52)/4,-1.5,1.5);
+ const soft=1+.015*w, reb=1+.01*Math.max(0,w), t={};
+ ["fB","fR","fFB","fFR","rB","rR","rFB","rFR"].forEach((k,i)=>t[k]=s.d[i]*(k.endsWith("R")?reb:1));
+ Object.assign(t,{fH:s.h[0],rH:s.h[1],fK:s.k[0]*soft*(1+.03*f),rK:s.k[1]*soft,fSw:s.sw[0],rSw:s.sw[1],rTrack:s.tr,fW:s.w[0],rW:s.w[1],
+  caster:s.caster,steer:s.steer,fCam:s.fCam,rCam:s.rCam,fToe:s.fToe,rToe:s.rToe,fP:s.fP-.0125*Math.abs(w)*(w<0?1:.5),rP:s.rP+(w<0?.0125*w:0)-.1*p,
+  turbo:0,b1:s.b1-Math.max(0,10*p),b2:s.b2,dA:s.diff[0],dD:s.diff[1],dP:s.diff[2],bal:s.bal,force:s.brake,hb:s.hb});
+ if(D.wb==="short"){t.caster+=.5;t.steer-=2;t.rToe+=.1}
+ if(D.wb==="long")t.steer+=2;
+ if(S.input==="pad"){t.steer-=4;t.caster+=.5}
+ if(S.input==="kb"){t.steer-=6;t.caster+=1;t.fToe+=.1}
+ const own0=(PERSONAL.cars||{})[S.car]||{},tuned=(own0.tuned||{})[S.style]||{};
+ for(const k in tuned){const b=num((own0.base||{})[k]);t[k]=P[k][7]==="abs"?tuned[k]:P[k][7]==="mul"?tuned[k]/b:tuned[k]-b}
+ const keep=S.look?["fH","rH","rTrack"]:[];
+ const LIM={caster:[3,10],steer:[40,70],fCam:[-10,0],rCam:[-10,5],fToe:[-10,10],rToe:[-10,10],fP:[.6,3.5],rP:[.6,3.5],b1:[40,100],b2:[0,100],dA:[0,100],dD:[0,100],dP:[0,300],bal:[0,100]}, own=own0.limits||{};
+ const out={};
+ for(const k in P){const[, , , , ,step,dec,art]=P[k];let x=t[k],base=num(C.base[k]);
+  if(art==="mul"){if(Math.abs(x-1)<.03)x=1;x*=F.mul[k]||1}else x+=F.add[k]||0;
+  const lim=own[k]||LIM[k];let val=null;
+  if(art==="abs")val=x;else if(base!=null)val=art==="mul"?base*x:base+x;
+  if(val!=null){if(art!=="abs"&&Math.abs(art==="mul"?x-1:x)<1e-9)val=base;else val=snap(val,step);if(lim)val=clamp(val,lim[0],lim[1]);if(art!=="abs")val=Math.max(0,val)}
+  if(keep.includes(k)){out[k]={k,val:null,rel:0,base,same:true};continue}
+  let rel=null;if(art==="mul")rel=Math.round((x-1)*100);else if(art==="add")rel=snap(x,step);
+  out[k]={k,val,rel,base,same:art!=="abs"&&rel===0}}
+ return out}
+
+function gear(list=C.fixes){
+ const F=fixSum(list), wish=(num(C.want)||STYLES[S.style].top)+(F.add.top||0), r=num(C.ratio),cur=num(C.cur),next=num(C.next),fd=num(C.fd);
+ const g={wish,extra:F.add.top||0};
+ if(r>0&&cur>0){g.new=snap(r*cur/wish,.01);if(fd>0)g.fd=snap(fd*cur/wish,.05);if(next>0&&g.new<=next)g.next=snap(g.new*.82,.01)}
+ return g}
+function gearText(g){return g.new?fmt(g.new,2):g.extra?`etwa ${Math.round(Math.abs(1-(g.wish-g.extra)/g.wish)*100)} % ${g.extra>0?"kleiner":"größer"}`:"unten ausrechnen"}
+function show(o){const[, , , ,u, ,dec,art, ,up,down]=P[o.k];
+ if(o.val!=null)return{main:fmt(o.val,o.val!==snap(o.val,10**-dec)?2:dec),unit:u,rel:false};
+ if(o.same)return{main:"so lassen",unit:"",rel:true};
+ return{main:`${fmt(Math.abs(o.rel),art==="mul"?0:dec)} ${art==="mul"?"%":u} ${o.rel>0?up:down}`,unit:"",rel:true}}
+const label=o=>{const s=show(o);return s.main+(s.unit?" "+s.unit:"")};
+// Liste aller Zeilen inkl. Gang; Abhaken merkt sich den Wert, geänderte Werte werden wieder offen
+function items(){const o=compute(),l=[];for(const k in P){if(k==="dA")l.push({k:"gear",tab:"Transmission",txt:gearText(gear())});l.push({k,tab:P[k][0],txt:label(o[k]),o:o[k]})}return l}
+const isDone=i=>C.done[i.k]===i.txt||(i.k!=="gear"&&i.txt==="so lassen");
+const real=i=>i.txt!=="so lassen";
+
+function opts(el,data,cur,fn){el.innerHTML=data.map(([k,a,b])=>`<button class="opt" data-k="${k}" aria-pressed="${k===cur}"><b>${a}</b><span>${b}</span></button>`).join("");
+ el.onclick=e=>{const b=e.target.closest(".opt");if(b)fn(b.dataset.k)}}
+
+function drawPick(){
+ $("#car").value=S.car;
+ opts($("#styles"),Object.entries(STYLES).map(([k,s])=>[k,s.n,s.t]),S.style,k=>{S.style=k;update();press("#styles",k)});
+ opts($("#inputs"),Object.entries(INPUTS).map(([k,s])=>[k,s[0],s[1]]),S.input,k=>{S.input=k;update();press("#inputs",k)});
+ const d=DEALER[S.car]||GUESS[S.car];
+ ["kg","front","hp"].forEach((id,i)=>{$("#"+id).value=String(C[id]??"").replace(".",",");$("#"+id).placeholder=(DEALER[S.car]?"Serie: ":"geschätzt: ")+d[i]});
+ $("#look").checked=S.look}
+function press(sel,k){document.querySelectorAll(sel+" .opt").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===k))}
+
+function drawInfo(){const D=carData(),r=D.kg/D.hp;
+ $("#carinfo").textContent=`Dein Auto hat ${fmt(r,1)} kg pro PS. ${r>5?"Das ist eher wenig Kraft, deshalb etwas mehr Druck hinten.":r>3.5?"Das ist ausgewogen.":"Das ist sehr viel Kraft, deshalb weniger Druck hinten und weniger Ladedruck im 1. Gang."}`;
+ $("#title").textContent=`${carName()}, ${STYLES[S.style].n}`}
+
+function drawList(){
+ const all=items().filter(real),done=all.filter(isDone).length;
+ $("#prog").max=all.length;$("#prog").value=done;$("#progtxt").textContent=done===all.length?"Alles eingestellt":`${done} von ${all.length} eingestellt`;
+ $("#tabs").innerHTML=TABS.map(t=>{const a=all.filter(i=>i.tab===t),n=a.filter(i=>!isDone(i)).length;return`<button data-t="${t}" aria-pressed="${S.tab===t}">${t}<i>${n?n+" offen":"fertig"}</i></button>`}).join("")+`<button data-t="all" aria-pressed="${S.tab==="all"}">Alle</button>`;
+ const before=compute([]);let h="";
+ const list=items();
+ TABS.filter(t=>S.tab==="all"||S.tab===t).forEach(t=>{
+  if(S.tab==="all")h+=`<h3>${t}</h3>`;
+  let ax=null;
+  if(list.some(i=>i.tab===t&&i.o&&P[i.k][7]!=="abs"&&P[i.k][7]!==undefined&&i.o.base==null&&real(i)))h+=`<p class="small">Prozent und mm gelten ab dem Serienwert. Trägst du ihn beim Regler ein, siehst du sofort die fertige Zahl. Bitte nicht deinen schon getunten Wert eintragen.</p>`;
+  list.filter(i=>i.tab===t).forEach(i=>{
+   if(i.k==="gear"){h+=gearRow(i);return}
+   const p=P[i.k];
+   if(p[1]&&p[1]!==ax){ax=p[1];h+=`<h3>${ax==="v"?"Vorne (Front Axle)":"Hinten (Rear Axle)"}</h3>`}
+   const s=show(i.o),old=label(before[i.k]),chg=old!==i.txt,d=real(i)&&isDone(i);
+   h+=`<div class="row${d?" done":""}">${real(i)?`<input type="checkbox" data-done="${i.k}" ${d?"checked":""} aria-label="${p[3]} eingestellt">`:"<span></span>"}<div><b>${p[2]}</b><span class="de">${p[3]}</span><p>${p[8]}</p></div><div class="val${s.rel?" rel":""}${chg?" chg":""}">${s.main} <small>${s.unit}</small>${chg?`<em>vorher ${old}</em>`:""}</div>${p[7]==="abs"?"":`<label>Serienwert<input type="text" inputmode="decimal" data-base="${i.k}" value="${esc(C.base[i.k]??"").replace(".",",")}" placeholder="${p[4]}"></label>`}</div>`});
+  if(t==="Transmission")h+=gearBox();
+  h+=`<p class="small">Nicht anfassen: ${KEEP[t]}.</p>`});
+ const nx=TABS[TABS.indexOf(S.tab)+1];if(S.tab!=="all"&&nx)h+=`<div class="btns noprint"><button class="btn" data-next="${nx}">Weiter zu ${nx}</button></div>`;
+ $("#rows").innerHTML=h}
+function gearRow(i){const g=gear(),d=isDone(i),can=!!(g.new||g.extra);return`<div class="row${d?" done":""}">${`<input type="checkbox" data-done="gear" ${d?"checked":""} aria-label="Drift-Gang eingestellt">`}<div><b>Gang ${esc(C.gear)}</b><span class="de">Dein Drift-Gang</span><p>Kleinere Zahl heißt längerer Gang: Der Motor dreht später in den Begrenzer.</p></div><div class="val${can&&g.new?"":" rel"}${g.extra?" chg":""}">${i.txt}${g.new&&g.extra?`<em>vorher ${fmt(gear([]).new,2)}</em>`:""}</div></div>`}
+function gearBox(){const g=gear(),v=k=>esc(C[k]??"").replace(".",",");
+ let r=`<p class="small">Trag die Übersetzung und die km/h ein. Die km/h liest du im Diagramm rechts ab: dort, wo die Linie deines Gangs oben endet.</p>`;
+ if(g.new){r=`<p>Stell <strong>Gang ${esc(C.gear)} auf ${fmt(g.new,2)}</strong>. Dann reicht er bis etwa ${Math.round(g.wish)} km/h.</p>`;
+  if(g.next)r+=`<p>Gang ${+C.gear+1} muss kleiner bleiben. Stell ihn zuerst auf etwa ${fmt(g.next,2)}.</p>`;
+  r+=g.fd?`<p>Sind die Gänge gesperrt? Dann lass sie so und stell nur Final Drive auf ${fmt(g.fd,2)}.</p>`:`<p class="small">Sind die Gänge gesperrt? Trag deinen Final Drive ein, dann rechnen wir damit.</p>`}
+ return`<div class="box"><p><strong>Drift-Gang ausrechnen</strong></p><div class="gear"><label>In welchem Gang driftest du?<select data-g="gear">${[1,2,3,4,5].map(n=>`<option ${C.gear==n?"selected":""}>${n}</option>`).join("")}</select></label><label>Übersetzung jetzt<input type="text" inputmode="decimal" data-g="ratio" value="${v("ratio")}" placeholder="z. B. 2,90"></label><label>Endet jetzt bei km/h<input type="text" inputmode="decimal" data-g="cur" value="${v("cur")}" placeholder="aus dem Diagramm"></label><label>Soll reichen bis km/h<input type="text" inputmode="decimal" data-g="want" value="${v("want")}" placeholder="${STYLES[S.style].top}"></label><label>Final Drive jetzt<input type="text" inputmode="decimal" data-g="fd" value="${v("fd")}" placeholder="freiwillig"></label><label>Nächster Gang jetzt<input type="text" inputmode="decimal" data-g="next" value="${v("next")}" placeholder="freiwillig"></label></div>${r}<p class="small">Warum so viel mehr als dein Drift-Tempo? Im Drift drehen die Hinterräder viel schneller, als das Auto fährt. Mit viel Leistung und Vollgas landest du trotzdem im Begrenzer. Dann hilft nur etwas weniger Gas.</p></div>`}
+
+function stepText(f,i,list){ // zeigt alt -> neu für diesen Schritt
+ const a=compute(list.slice(0,i)),b=compute(list.slice(0,i+1)),n=list.slice(0,i).filter(x=>x===f).length,st=FIXES[f][2][n],parts=[];
+ for(const k in st[1]){if(k==="top"){const x=gear(list.slice(0,i)),y=gear(list.slice(0,i+1));parts.push(y.new?`Gang ${C.gear}: ${fmt(x.new,2)} auf ${fmt(y.new,2)}`:`Gang ${C.gear}: Zahl ${y.wish>x.wish?"kleiner":"größer"} stellen, etwa ${Math.round(Math.abs(1-x.wish/y.wish)*100)} %`)}
+  else{const x=label(a[k]),y=label(b[k]);parts.push(`${P[k][2]}${P[k][1]==="v"?" vorne":P[k][1]==="h"?" hinten":""}: `+(x===y?`${x}, geht nicht weiter`:x==="so lassen"?y:`${x} auf ${y}`))}}
+ return[st[0],parts.join("; "),n+1]}
+function drawFix(){
+ $("#fixes").innerHTML=Object.entries(FIXES).map(([k,f])=>{const n=C.fixes.filter(x=>x===k).length,m=f[2].length;return`<button class="opt" data-f="${k}" ${n>=m?"disabled style='opacity:.5'":""}><b>${f[0]}</b><span>${n>=m?"Alle Schritte genutzt":n?`Immer noch? Schritt ${n+1} von ${m}`:f[1]}</span></button>`}).join("");
+ const L=C.fixes;$("#log").innerHTML=L.length?L.map((f,i)=>{const[a,b]=stepText(f,i,L);return`<li><strong>${FIXES[f][0]}: ${a}</strong><span>${esc(b)}</span></li>`}).reverse().join(""):"<li>Noch keine Änderungen. Fahr erst eine Runde mit den Werten aus der Liste.</li>";
+ $("#undo").disabled=$("#clear").disabled=!L.length}
+
+function drawOld(){const o=db.get("carx_stock_"+S.car);
+ $("#oldbox").innerHTML=o&&!C.oldAsked?`<div class="box warn"><p>Für dieses Auto sind Werte aus der alten Version gespeichert. Sind das die Serienwerte, also noch ungetunt?</p><button class="btn" data-old="1">Ja, übernehmen</button> <button class="btn" data-old="0">Nein, ignorieren</button></div>`:""}
+
+function update(){save();drawInfo();drawList();drawFix();drawOld()}
+function switchCar(id){S.car=id;loadCar();drawPick();update()}
+
+// ---------- Ereignisse ----------
+[...CARS].sort((a,b)=>a[1].localeCompare(b[1])).forEach(c=>$("#car").add(new Option(c[1],c[0])));
+$("#car").onchange=e=>switchCar(e.target.value);
+["kg","front","hp"].forEach(id=>$("#"+id).oninput=e=>{C[id]=e.target.value;update()});
+$("#look").onchange=e=>{S.look=e.target.checked;update()};
+$("#tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;const x=$("#tabs").scrollLeft;S.tab=b.dataset.t;update();$("#tabs").scrollLeft=x};
+let down=false,jump=null; // Klick direkt nach dem Tippen nicht verlieren; Tab springt von Zahl zu Zahl
+addEventListener("pointerdown",()=>down=true,true);["pointerup","pointercancel"].forEach(t=>addEventListener(t,()=>down=false,true));
+const later=f=>down?["pointerup","pointercancel"].forEach(t=>addEventListener(t,()=>setTimeout(f,0),{once:true})):setTimeout(f,0);
+const fieldSel=el=>{const d=el&&el.dataset&&Object.entries(el.dataset)[0];return d?`[data-${d[0]}="${d[1]}"]`:null};
+$("#rows").addEventListener("change",e=>{const d=e.target.dataset,x=$("#tabs").scrollLeft;
+ if(d.done){const i=items().find(i=>i.k===d.done);if(e.target.checked)C.done[d.done]=i.txt;else delete C.done[d.done]}
+ else if(d.base)C.base[d.base]=e.target.value;else if(d.g)C[d.g]=e.target.value;else return;
+ const self=fieldSel(e.target);
+ later(()=>{const a=document.activeElement,to=jump||($("#rows").contains(a)?fieldSel(a):d.done?self:null);jump=null;update();$("#tabs").scrollLeft=x;const n=to&&$("#rows").querySelector(to);if(n){n.focus({preventScroll:true});if(n.type==="text")n.select()}})});
+$("#rows").addEventListener("click",e=>{const n=e.target.dataset.next;if(!n)return;S.tab=n;update();$("#tabs").scrollIntoView();const b=$(`#tabs [data-t="${n}"]`);$("#tabs").scrollLeft=b.offsetLeft-20;b.focus({preventScroll:true})});
+$("#rows").addEventListener("keydown",e=>{if((e.key!=="Enter"&&e.key!=="Tab")||e.target.type!=="text")return;const f=[...$("#rows").querySelectorAll("input[type=text]")],n=f[f.indexOf(e.target)+(e.shiftKey?-1:1)];if(n){e.preventDefault();jump=fieldSel(n);n.focus();n.select();setTimeout(()=>jump=null,50)}else if(e.key==="Enter")e.target.blur()});
+$("#fixes").onclick=e=>{const b=e.target.closest("[data-f]");if(!b||b.disabled)return;C.fixes=limitFixes([...C.fixes,b.dataset.f]);update();$("#logbox").scrollIntoView({block:"nearest"})};
+$("#undo").onclick=()=>{C.fixes.pop();update()};
+$("#clear").onclick=()=>{C.fixes=[];update()};
+$("#oldbox").onclick=e=>{const b=e.target.closest("[data-old]");if(!b)return;if(b.dataset.old==="1"){const o=db.get("carx_stock_"+S.car),map={boost1:"b1",boost2:"b2"};for(const k in o){const n=map[k]||k;if(P[n]&&P[n][7]!=="abs"&&o[k]!=null&&o[k]!=="")C.base[n]=String(o[k])}}C.oldAsked=true;update()};
+function say(t){$("#msg").textContent=t}
+async function toClip(t,ok){try{await navigator.clipboard.writeText(t);say(ok)}catch(e){const a=document.createElement("textarea");a.value=t;document.body.append(a);a.select();const r=document.execCommand("copy");a.remove();say(r?ok:"Kopieren hat nicht geklappt.")}}
+function asText(){let t=`CarX DRO2 Tuning: ${carName()}, ${STYLES[S.style].n}, ${INPUTS[S.input][0]}\n`,tab="";
+ items().forEach(i=>{if(i.tab!==tab){tab=i.tab;t+=`\n[${tab}]\n`}
+  if(i.k==="gear"){const g=gear();t+=`Gang ${C.gear}: ${g.new?fmt(g.new,2):`soll bis etwa ${Math.round(g.wish)} km/h reichen`}\n`}
+  else t+=`${P[i.k][1]==="v"?"Front ":P[i.k][1]==="h"?"Rear ":""}${P[i.k][2]}: ${i.txt}\n`});
+ if(C.fixes.length)t+="\n[Nach der Testfahrt geändert]\n"+C.fixes.map((f,i)=>{const s=stepText(f,i,C.fixes);return`${FIXES[f][0]}: ${s[1]}`}).join("\n")+"\n";
+ return t}
+$("#copy").onclick=()=>toClip(asText(),"Alle Werte sind kopiert.");
+$("#share").onclick=()=>{const u=new URL(location.protocol==="file:"?"https://derface.github.io/carx-tuning-rechner/":location.href.split(/[?#]/)[0]);u.searchParams.set("car",S.car);u.searchParams.set("style",S.style);u.searchParams.set("input",S.input);if(C.fixes.length)u.searchParams.set("fix",C.fixes.join(","));toClip(u.href,"Link kopiert. Er enthält nur Auto, Fahrstil, Eingabegerät und Verbesserungen. Für deine genauen Werte nimm „Als Text kopieren“.")};
+$("#print").onclick=()=>{const t=S.tab;S.tab="all";drawList();window.print();S.tab=t;drawList()};
+function markNav(){const y=innerHeight*.35;let c="s1";["s1","s2","s3"].forEach(id=>{if(document.getElementById(id).getBoundingClientRect().top<y)c=id});if(scrollY>50&&innerHeight+scrollY>=document.body.scrollHeight-4)c="s3";document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.hash==="#"+c))}
+addEventListener("scroll",markNav,{passive:true});
+
+if(!CARS.some(c=>c[0]===S.car))S.car="nishimo_s18";if(!Object.hasOwn(STYLES,S.style))S.style="slow";if(!Object.hasOwn(INPUTS,S.input))S.input="pad";
+loadCar();readUrl();if(new URLSearchParams(location.search).get("tab")==="all")S.tab="all";try{if(location.search)history.replaceState(null,"",location.pathname)}catch(e){}
+drawPick();update();markNav();
 </script>
 </body>
 </html>

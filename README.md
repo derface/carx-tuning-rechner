@@ -1,27 +1,25 @@
-# CarX Drift Racing Online 2 · Tuning-Rechner
+# CarX Drift Racing Online 2: Tuning-Rechner
 
 **Direkt im Browser öffnen:** https://derface.github.io/carx-tuning-rechner/
 
-Ein kostenloser Tuning-Rechner für CarX Drift Racing Online 2: Auto und Driftstil wählen, und du bekommst für jeden Regler im Tuning-Menü den passenden Wert, in den Einheiten des Spiels und mit einer kurzen Erklärung.
+Auto und Fahrstil wählen, Werte im Spiel einstellen, abhaken, fahren. Danach anklicken, was stört, und der Rechner ändert die passenden Werte.
 
-![Übersicht](bilder/1-uebersicht.png)
+![Auswählen](bilder/1-uebersicht.png)
 
-## Funktionen
-- Echte Serienwerte (Gewicht, Gewichtsverteilung, PS) für 35 Autos, direkt beim Händler im Spiel abgelesen
-- 6 Driftstile: Gemütlich, Street/Touge, Competition, Tandem, Big Angle, Einsteiger
-- Angepasst an Lenkrad, Gamepad oder Tastatur
-- Übersetzungsanalyse: welcher Gang zum Ziel-Tempo passt
-- Feintuning-Tabelle für typische Probleme nach der Testfahrt
-- Läuft komplett offline, keine Installation, sendet keine Daten
+## So geht es
+1. **Auswählen:** Auto, Fahrstil und Controller, Lenkrad oder Tastatur. Mehr ist nicht nötig.
+2. **Einstellen:** Die Reiter heißen wie im Spiel. Jeder Regler hat einen Zielwert und eine kurze Erklärung auf Deutsch.
+3. **Verbessern:** Nach der Testfahrt zum Beispiel „Ruckt beim Umlegen“ anklicken. Jede Änderung lässt sich zurücknehmen.
 
-## Benutzung
-1. Link oben öffnen (oder `index.html` herunterladen und doppelklicken).
-2. Auto auswählen. Motor oder Turbo aufgerüstet? Deine PS eintragen (Werkstatt → Upgrades → Engine → „Power“).
-3. Driftstil und Eingabegerät wählen.
-4. Aktuelle Werte aus dem Tuning-Menü eintragen.
-5. Ergebnis im Spiel einstellen. Beim Verlassen des Tunings **„Apply Changes“ → „Accept“** wählen!
+Beim Verlassen des Tuning-Menüs **„Apply Changes“ und dann „Accept“** wählen, sonst ist alles weg.
 
-![Alle Werte](bilder/2-alle-werte.png)
+![Liste zum Abhaken](bilder/2-alle-werte.png)
+![Nach der Testfahrt](bilder/3-verbessern.png)
 
-## Hinweis
-Inoffizielles Fan-Tool, nicht von CarX Technologies. Alle Werte sind Startpunkte, am Ende entscheidet dein Gefühl beim Fahren. Stand: Spielversion 0.21.8.
+## Gut zu wissen
+- Bei Federn, Dämpfern und einigen anderen Reglern hängt der Zielwert vom Auto ab. Dort steht zuerst zum Beispiel „12 % weicher“. Trägst du den Serienwert ein, siehst du die fertige Zahl.
+- Der Drift-Gang wird aus der Übersetzung und den km/h im Diagramm des Spiels berechnet.
+- Gewicht, Gewichtsverteilung und PS sind für 35 Autos beim Händler im Spiel abgelesen (10.12.2026, Version 0.21.8). Für Mercury SI5, Nishimo SI3C und Nishimo STG206 sind sie geschätzt.
+- Läuft auch offline und sendet keine Daten.
+
+Inoffizielles Fan-Tool, nicht von CarX Technologies. Alle Werte sind Startpunkte, am Ende entscheidet dein Gefühl beim Fahren.
