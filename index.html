@@ -132,7 +132,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:20px 0 40px;colo
   <p class="small"><b>Der Regler geht nicht weit genug:</b> Nimm den nächstmöglichen Wert. Oft fehlt noch ein Upgrade am Fahrwerk oder an der Lenkung.</p>
   <p class="small"><b>Der Regler ist schraffiert:</b> Das verbaute Teil lässt sich nicht einstellen. Einzelne Gänge brauchen ein besseres Getriebe, Final Drive und Lock Coefficient ein besseres Differenzial.</p>
   <p class="small"><b>Fein verstellen:</b> Regler anklicken, dann mit den Pfeiltasten links und rechts.</p>
-  <p class="small"><b>Startwert finden:</b> Halte im Tuning-Menü die Taste Z gedrückt (Reset current category). Der offene Reiter springt auf die Originalzahlen zurück, auch Höhe und Spur. Schreib dir vorher auf, was du behalten willst.</p>
+  <p class="small"><b>Startwert finden:</b> Klick im Tuning-Menü einen Regler an und drück kurz Z (Reset current parameter). Er springt auf die Originalzahl. Z gedrückt halten setzt den ganzen Reiter zurück, auch Höhe und Spur. Schreib dir vorher auf, was du behalten willst.</p>
  </details>
  <div class="btns noprint"><a class="btn main" href="#s3">Testfahrt gemacht</a><button class="btn" id="copy">Als Text kopieren</button><button class="btn" id="share">Link kopieren</button><button class="btn" id="print">Drucken</button></div>
  <p class="small" id="msg" role="status"></p>
@@ -171,10 +171,10 @@ const INPUTS={pad:["Controller","Etwas weniger Lenkwinkel, ruhiger"],wheel:["Len
 // key: [Reiter, Achse, Name im Spiel, deutsch, Einheit, Schritt, Stellen, Art, Erklärung, mehr-Wort, weniger-Wort]
 // Art: abs = Zielwert, mul = Faktor, add = Unterschied
 const P={
- fH:["Springs","v","Height","Höhe vorne","mm",1,0,"add","Tiefer liegt ruhiger, zu tief wird nervös.","höher","tiefer"],
+ fH:["Springs","v","Height","Höhe vorne","mm",1,0,"add","Tiefer liegt ruhiger, zu tief wird nervös. Steht der Regler schon ganz links, lass ihn so.","höher","tiefer"],
  fK:["Springs","v","Stiffness","Federhärte vorne","kg/mm",.1,1,"mul","Härter lenkt schärfer ein, weicher ist gutmütiger.","härter","weicher"],
  fSw:["Springs","v","Sway Bar","Stabilisator vorne","kg/mm",.05,2,"mul","Härter gibt hinten mehr Grip.","härter","weicher"],
- rH:["Springs","h","Height","Höhe hinten","mm",1,0,"add","Höher macht das Heck leichter und drehfreudiger.","höher","tiefer"],
+ rH:["Springs","h","Height","Höhe hinten","mm",1,0,"add","Höher macht das Heck leichter und drehfreudiger. Geht es nicht tiefer, lass ihn so.","höher","tiefer"],
  rK:["Springs","h","Stiffness","Federhärte hinten","kg/mm",.1,1,"mul","Weicher gibt hinten mehr Grip.","härter","weicher"],
  rSw:["Springs","h","Sway Bar","Stabilisator hinten","kg/mm",.05,2,"mul","Weicher gibt hinten mehr Grip und ruhigere Wechsel.","härter","weicher"],
  fB:["Dampers","v","Bump","Einfedern vorne","N·m/s",50,0,"mul","Bremst das Eintauchen der Front.","mehr","weniger"],
@@ -263,6 +263,8 @@ function fixSum(list){const add={},mul={},seen={};
 const REF={fK:8.85,rK:3.75,fSw:2.55,rSw:2.45,fB:6000,rB:2900,fR:7800,rR:4000,fFB:3700,rFB:1450,fFR:5500,rFR:3150,force:8000,hb:8000};
 const RANGE=k=>k==="force"||k==="hb"?[1000,15000]:/K$/.test(k)?[1.6,30.6]:/Sw$/.test(k)?[0,20.4]:[500,20000];
 const refBase=(k,D)=>REF[k]*(P[k][1]==="v"?D.kg*D.front/(1378*54):P[k][1]==="h"?D.kg*(100-D.front)/(1378*46):D.kg/1378);
+// Im Spiel abgelesene Reglergrenzen
+const D4=[500,20000],SLIDER={nishimo_lrl33:{fH:[120,350],rH:[120,350],fK:[1.6,30.6],rK:[1.6,30.6],fSw:[0,20.4],rSw:[0,20.4],fB:D4,fR:D4,fFB:D4,fFR:D4,rB:D4,rR:D4,rFB:D4,rFR:D4,caster:[3,10],steer:[55,65],fCam:[-8,-2],rCam:[-10,5],rTrack:[-100,200],fW:[145,295],rW:[145,295],force:[1000,15000],hb:[1000,15000]}};
 const exact=()=>S.exact??(!PERSONAL.start&&Object.values(C.base).some(x=>num(x)!=null));
 
 function compute(list=C.fixes){
@@ -280,14 +282,14 @@ function compute(list=C.fixes){
  const own0=(PERSONAL.cars||{})[S.car]||{},tuned=(own0.tuned||{})[S.style]||{};
  for(const k in tuned){const b=num((own0.base||{})[k]);t[k]=P[k][7]==="abs"?tuned[k]:P[k][7]==="mul"?tuned[k]/b:tuned[k]-b}
  const keep=S.look?["fH","rH","rTrack"]:[];
- const LIM={caster:[3,10],steer:[40,70],fCam:[-10,0],rCam:[-10,5],fToe:[-10,10],rToe:[-10,10],fP:[.6,3.5],rP:[.6,3.5],b1:[40,100],b2:[0,100],dA:[0,100],dD:[0,100],dP:[0,300],bal:[0,100]}, own=own0.limits||{};
+ const LIM={caster:[3,10],steer:[40,70],fCam:[-10,0],rCam:[-10,5],fToe:[-10,10],rToe:[-10,10],fP:[.6,3.5],rP:[.6,3.5],b1:[40,100],b2:[0,100],dA:[0,100],dD:[0,100],dP:[0,300],bal:[0,100]}, own=own0.limits||SLIDER[S.car]||{};
  const out={};
  for(const k in P){const[, , , , ,step,dec,art]=P[k];let x=t[k],base=num(C.base[k]);const est=art==="mul"&&base==null;
   if(est)x/=k==="fK"?soft*(1+.03*f):k==="rK"?soft:/^[fr]F?R$/.test(k)?reb:1; // Gewicht steckt schon in refBase
   if(art==="mul"){if(!est&&Math.abs(x-1)<.03)x=1;x*=F.mul[k]||1}else x+=F.add[k]||0;
   const lim=own[k]||LIM[k]||(est?RANGE(k):null);let val=null;
   if(art==="abs")val=x;else if(est)val=refBase(k,D)*x;else if(base!=null)val=art==="mul"?base*x:base+x;
-  if(val!=null){if(!est&&art!=="abs"&&Math.abs(art==="mul"?x-1:x)<1e-9)val=base;else val=snap(val,step);if(lim)val=clamp(val,lim[0],lim[1]);if(art!=="abs")val=Math.max(0,val)}
+  if(val!=null){if(!est&&art!=="abs"&&Math.abs(art==="mul"?x-1:x)<1e-9)val=base;else val=snap(val,step);if(lim)val=clamp(val,lim[0],lim[1]);if(art!=="abs")val=Math.max(0,val);if(art==="add"&&val===base)x=0}
   if(keep.includes(k)){out[k]={k,val:null,rel:0,base,same:true};continue}
   let rel=null;if(art==="mul")rel=Math.round((x-1)*100);else if(art==="add")rel=snap(x,step);
   out[k]={k,val,rel,base,est,same:!est&&art!=="abs"&&rel===0}}
@@ -336,7 +338,7 @@ function drawList(){
   let ax=null;
   const mine=list.filter(i=>i.tab===t&&i.o&&P[i.k][7]!=="abs"&&real(i));
   if(!h.includes('id="how"')&&mine.length){const ca=mine.some(i=>i.o.est),mm=mine.some(i=>i.o.val==null);
-   h+=`<div id="how">${ca||mm?`<p class="small">${ca?"„ca.“ heißt: aus dem Gewicht deines Autos berechnet. Stell die Zahl einfach ein, das ist dein Startpunkt. ":""}${mm?"Angaben wie „5 mm tiefer“ gelten ab der Stellung beim ungetunten Auto.":""}</p>`:""}<label class="check noprint"><input type="checkbox" data-exact="1" ${exact()?"checked":""}><span>Für Profis: eigene Startwerte eintragen</span></label>${exact()?`<div class="box"><p>1. Öffne im Spiel ${S.tab==="all"?"den passenden Reiter":"den Reiter "+t}.<br>2. Halte <b>Z</b> gedrückt. Die Regler springen auf die Originalzahlen.<br>3. Tipp die Zahl vom Regler hier bei „Startwert“ ein.</p><p class="small">Achtung: Z löscht deine Einstellungen in diesem Reiter. Schreib sie vorher auf. Hast du an dem Auto noch nichts verstellt, brauchst du Z nicht.</p></div>`:""}</div>`}
+   h+=`<div id="how">${ca||mm?`<p class="small">${ca?"„ca.“ heißt: aus dem Gewicht deines Autos berechnet. Stell die Zahl einfach ein, das ist dein Startpunkt. ":""}${mm?"Angaben wie „5 mm tiefer“ gelten ab der Stellung beim ungetunten Auto.":""}</p>`:""}<label class="check noprint"><input type="checkbox" data-exact="1" ${exact()?"checked":""}><span>Für Profis: eigene Startwerte eintragen</span></label>${exact()?`<div class="box"><p>1. Öffne im Spiel ${S.tab==="all"?"den passenden Reiter":"den Reiter "+t}.<br>2. Regler anklicken und <b>Z</b> kurz drücken: Nur dieser Regler springt auf die Originalzahl. Z gedrückt halten setzt den ganzen Reiter zurück.<br>3. Tipp die Zahl vom Regler hier bei „Startwert“ ein.</p><p class="small">Achtung: Z löscht deine Einstellung. Schreib sie vorher auf. Trag nicht deine schon getunte Zahl ein, sonst wird sie noch einmal verändert. Hast du an dem Auto noch nichts verstellt, brauchst du Z nicht.</p></div>`:""}</div>`}
   list.filter(i=>i.tab===t).forEach(i=>{
    if(i.k==="gear"){h+=gearRow(i);return}
    const p=P[i.k];
