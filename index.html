@@ -60,6 +60,9 @@ details.more summary{cursor:pointer;font-weight:600}
 .val em{display:block;font:400 13px/1.35 system-ui,sans-serif;color:var(--mute);margin-top:3px}
 .val.rel{font-size:19px}
 .val.chg{color:var(--acc)}
+#uprows .row{grid-template-columns:24px 1fr auto}
+.cut{margin:14px 0;padding:10px 0;border-top:2px solid var(--acc);color:var(--acc);font-weight:600}
+#money{max-width:320px}
 .row label{font-size:12px;color:var(--mute);line-height:1.3}
 .row label input{padding:7px 9px;margin-top:3px;font-size:15px;color:var(--txt)}
 .row.done .val,.row.done b{opacity:.55}
@@ -86,11 +89,12 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:20px 0 40px;colo
  .row label{grid-column:2/4;display:flex;align-items:center;gap:10px}
  .row label input{width:110px;margin:0}
  .rows{margin:0 -12px;padding:4px 12px 14px}
- nav a{font-size:15px;padding:12px 4px}
+ nav .wrap{padding:0 8px;gap:0}
+ nav a{font-size:13px;padding:12px 2px;white-space:nowrap}
 }
 @media(max-width:430px){.trio{grid-template-columns:1fr}.opt{padding:10px 11px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-@media print{nav,.noprint,#s1,#s3,footer{display:none!important}body{background:#fff;color:#000}.rows{background:#fff}.row{break-inside:avoid}.row p,.val em,.val small{color:#444}.val.chg{color:#000}}
+@media print{nav,.noprint,#s1,#su,#s3,footer{display:none!important}body{background:#fff;color:#000}.rows{background:#fff}.row{break-inside:avoid}.row p,.val em,.val small{color:#444}.val.chg{color:#000}}
 </style>
 </head>
 <body>
@@ -98,7 +102,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:20px 0 40px;colo
  <h1>Tuning-Rechner für CarX Drift Racing Online 2</h1>
  <p>Wähle dein Auto und wie du fahren willst. Du bekommst eine Liste zum Abhaken für das Tuning-Menü. Nach der Testfahrt klickst du an, was dich stört, und die Liste passt sich an.</p>
 </div></header>
-<nav aria-label="Schritte"><div class="wrap"><a href="#s1" class="on">1. Auswählen</a><a href="#s2">2. Einstellen</a><a href="#s3">3. Verbessern</a></div></nav>
+<nav aria-label="Schritte"><div class="wrap"><a href="#s1" class="on">1. Auswählen</a><a href="#su">2. Upgrades</a><a href="#s2">3. Einstellen</a><a href="#s3">4. Verbessern</a></div></nav>
 <main class="wrap">
 
 <section class="step" id="s1">
@@ -118,7 +122,23 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:20px 0 40px;colo
   <p class="small" id="carinfo"></p>
   <label class="check"><input type="checkbox" id="look"><span>Optik behalten: Fahrzeughöhe und Spurbreite nicht verändern</span></label>
  </details>
- <div class="btns"><a class="btn main" href="#s2">Weiter zur Liste</a></div>
+ <div class="btns"><a class="btn main" href="#su">Weiter zu den Upgrades</a><a class="btn" href="#s2">Gleich zum Tuning</a></div>
+</section>
+
+<section class="step" id="su">
+ <h2 id="uptitle">Upgrades</h2>
+ <p class="lead">Kauf von oben nach unten, das Wichtigste steht zuerst. Hak ab, was du schon hast. Alles findest du im Spiel unter Werkstatt, Upgrades.</p>
+ <div class="q"><label for="money">Wie viel Geld hast du im Spiel?</label><input type="text" inputmode="numeric" id="money" placeholder="freiwillig, zum Beispiel 20000"></div>
+ <div class="bar"><strong id="upsum" role="status"></strong></div>
+ <div class="rows" id="uprows"></div>
+ <details class="more"><summary>Das kannst du dir sparen</summary>
+  <p class="small"><b>Motorblock (Block):</b> Kostet bei den meisten Motoren mit Abstand am meisten und bringt nur ein paar Prozent.</p>
+  <p class="small"><b>Schwungrad (Flywheel):</b> Kostet bis $6.480. In den Spieldateien steht dafür keine Wirkung.</p>
+  <p class="small"><b>Griffigere Reifen:</b> Für den Anfang reichen Soft vorne und hinten. Sport lohnt sich erst, wenn die Hinterräder zu stark durchdrehen.</p>
+  <p class="small"><b>Jede Stufe einzeln kaufen:</b> Kauf gleich die Stufe aus der Liste. Die Zwischenstufen kosten extra.</p>
+ </details>
+ <p class="small">Preise und Wirkung stammen aus den Spieldateien, Version 0.22.0. Die Leistung ist geschätzt und nur am Nishimo LRL33 mit echten Werten verglichen.</p>
+ <div class="btns"><a class="btn main" href="#s2">Weiter zum Tuning</a></div>
 </section>
 
 <section class="step" id="s2">
@@ -239,7 +259,7 @@ let S=Object.assign({car:"nishimo_s18",style:"slow",input:"pad",look:false,tab:"
 let C; // Daten zum gewählten Auto
 function loadCar(){
  const p=(PERSONAL.cars||{})[S.car]||{}, old=db.get("carx_car_"+S.car)||{};
- C=Object.assign({hp:old.hp||p.hp||"",kg:old.kg||"",front:old.front||"",stage:4,box:"",diff:"",done:{},fixes:[],gear:"2",ratio:"",next:"",fd:"",cur:"",want:""},p.gear,db.get(NS+"car_"+S.car));
+ C=Object.assign({hp:old.hp||p.hp||"",kg:old.kg||"",front:old.front||"",stage:4,box:"",diff:"",done:{},fixes:[],gear:"2",ratio:"",next:"",fd:"",cur:"",want:"",own:{}},p.gear,db.get(NS+"car_"+S.car));
  C.fixes=C.fixes.filter(f=>FIXES[f]);delete C.base;C.stage=clamp(Math.round(+C.stage)||0,0,4);if(!Object.hasOwn(BOX,C.box))C.box="";if(!Object.hasOwn(DIFF,C.diff))C.diff="";
 }
 function save(){db.set(NS+"state",S);db.set(NS+"car_"+S.car,C)}
@@ -406,6 +426,60 @@ function gearBox(){const g=gear(),v=k=>esc(C[k]??"").replace(".",",");
  if(!g.free&&!g.fdFree)return"";
  return`<div class="box"><p><strong>Drift-Gang ausrechnen</strong></p><div class="gear"><label>In welchem Gang driftest du?<select data-g="gear">${[1,2,3,4,5].map(n=>`<option ${C.gear==n?"selected":""}>${n}</option>`).join("")}</select></label><label>Übersetzung jetzt<input type="text" inputmode="decimal" data-g="ratio" value="${v("ratio")}" placeholder="${BOX[C.box][1][C.gear-1]?fmt(BOX[C.box][1][C.gear-1],2):"z. B. 2,90"}"></label><label>Endet jetzt bei km/h<input type="text" inputmode="decimal" data-g="cur" value="${v("cur")}" placeholder="aus dem Diagramm"></label><label>Soll reichen bis km/h<input type="text" inputmode="decimal" data-g="want" value="${v("want")}" placeholder="${STYLES[S.style].top}"></label><label>Final Drive jetzt<input type="text" inputmode="decimal" data-g="fd" value="${v("fd")}" placeholder="freiwillig"></label><label>Nächster Gang jetzt<input type="text" inputmode="decimal" data-g="next" value="${v("next")}" placeholder="freiwillig"></label></div>${r}<p class="small">Warum so viel mehr als dein Drift-Tempo? Im Drift drehen die Hinterräder viel schneller, als das Auto fährt. Mit viel Leistung und Vollgas landest du trotzdem im Begrenzer. Dann hilft nur etwas weniger Gas.</p></div>`}
 
+// ---------- Upgrades ----------
+// Aus den Spieldateien. Motor je Teil und Stufe: Preis_Drehmoment oben_Drehmoment Mitte, Turbo: Preis_bar_verstellbar. Kupplung: Preis des Getriebes, dann [Nm, Preis] je Stufe
+const ENG={"r13":"air:25_1.01_1.01,50_1.014_1.014,75_1.022_1.022,125_1.033_1.033,200_1.045_1.045;int:125_1.01_1.01,200_1.02_1.02,350_1.05_1.04,575_1.055_1.045,925_1.08_1.05;exh:300_1.018_1.018,500_1.022_1.022,850_1.035_1.035,1450_1.05_1.05,2300_1.065_1.065;dp:25_1.03_1.03,50_1.045_1.045,75_1.07_1.07,125_1.09_1.09,200_1.11_1.11;fuel:25_1.015_1.015,50_1.02_1.02,75_1.03_1.03,150_1.045_1.045,225_1.06_1.06;port:1775_1_1,2975_1.05_1,5150_1.07_1,8700_1.3_1.1;rot:150_1.02_1.02,250_1.03_1.03,425_1.06_1.06,725_1.09_1.09,1150_1.13_1.13;ecc:300_1_1.05,500_1_1.1,850_1_1.4,1450_1_1.5,2300_1.4_1.6;tur:200_0.7_0,325_1_1,550_1.3_1,925_1.5_1,1475_1.7_1","5s8":"air:150_1_1,200_1.01_1.01,275_1.02_1.02,375_1.03_1.03,700_1.04_1.04;int:350_1_1,475_1.02_1.02,675_1.03_1.03,925_1.04_1.04,1750_1.05_1.05;exh:350_1_1,475_1.02_1.02,675_1.03_1.03,925_1.04_1.04,1750_1.05_1.05;dp:500_1_1,675_1.03_1.03,950_1.05_1.05,1300_1.07_1.07,2475_1.09_1.09;fuel:350_1_1,475_1.02_1.02,675_1.03_1.03,925_1.04_1.04,1750_1.05_1.05;cam:2350_1_1,3125_1.1_1.05,4425_1.2_1.1,5975_1.3_1.2,11450_1.4_1.3;head:625_1_1,850_1.06_1.06,1200_1.07_1.07,1600_1.08_1.08,3075_1.09_1.09;str:1000_1_1,1325_1.06_1.06,1875_1.09_1.09,2525_1.12_1.12,4850_1.15_1.15;blk:900_1_1,1200_1.03_1.03,1700_1.06_1.06,2300_1.09_1.09,4400_1.12_1.12;tur:1800_1.2_0,2400_1.4_1,3400_1.6_1,4600_1.8_1,8800_2_1","rs20":"air:25_1_1,50_1.009_1.009,100_1.01_1.01,150_1.02_1.02,250_1.03_1.03;int:125_1_1,200_1.02_1.02,350_1.03_1.03,650_1.04_1.04,1025_1.05_1.05;exh:300_1_1,500_1.01_1.01,900_1.02_1.02,1600_1.03_1.03,2550_1.04_1.04;dp:25_1_1,50_1.02_1.03,100_1.03_1.04,150_1.04_1.05,250_1.05_1.06;fuel:25_1_1,50_1.04_1.02,100_1.05_1.03,150_1.06_1.04,250_1.07_1.05;cam:175_1_1,300_1.15_1.05,550_1.3_1.1,950_1.25_1.125,1525_1.35_1.1;head:325_1_1,550_1.06_1.06,1000_1.07_1.07,1750_1.08_1.08,2800_1.09_1.09;str:250_1_1,400_1.06_1.06,725_1.09_1.09,1275_1.12_1.12,2050_1.15_1.15;blk:1500_1_1,2500_1.03_1.03,4500_1.06_1.06,8000_1.09_1.09,12750_1.12_1.12;tur:250_0.7_0,400_1_1,725_1.2_1,1275_1.5_1,2050_2_1","rv38":"air:125_1_1,150_1.01_1.01,225_1.02_1.02,325_1.03_1.03,475_1.04_1.04;int:500_1_1,650_1.02_1.02,950_1.03_1.03,1450_1.04_1.04,2150_1.05_1.05;exh:1250_1_1,1650_1.02_1.02,2400_1.03_1.03,3650_1.04_1.04,5400_1.05_1.05;dp:125_1_1,150_1.03_1.03,225_1.05_1.05,325_1.07_1.07,475_1.09_1.09;fuel:125_1_1,175_1.02_1.02,250_1.03_1.03,375_1.04_1.04,550_1.05_1.05;cam:750_1_1,1000_1.1_0.95,1450_1.2_0.925,2200_1.25_0.9,3250_1.3_0.85;head:1375_1_1,1825_1.06_1.06,2650_1.07_1.07,4025_1.08_1.08,5950_1.09_1.09;str:1000_1_1,1325_1.06_1.06,1925_1.09_1.09,2925_1.12_1.12,4325_1.15_1.15;blk:6250_1_1,8250_1.03_1.03,12000_1.06_1.06,18250_1.09_1.09,27000_1.12_1.12;tur:950_0.9_0,1250_1.1_1,1825_1.3_1,2775_1.5_1,4100_1.7_1","a4eg":"air:5_1_1,10_1.01_1.01,25_1.02_1.02,25_1.03_1.03,50_1.04_1.04;int:100_1_1,175_1.02_1.02,275_1.03_1.03,425_1.04_1.04,675_1.05_1.05;exh:75_1_1,125_1.01_1.01,200_1.02_1.02,325_1.03_1.03,525_1.04_1.04;fuel:7.5_1_1,25_1.04_1.02,25_1.05_1.03,25_1.06_1.04,50_1.07_1.05;cam:50_1_1,75_1.06_1,125_1.09_1,200_1.12_1,300_1.15_1;head:75_1_1,150_1.06_1.06,225_1.07_1.07,375_1.08_1.08,575_1.09_1.09;str:50_1_1,100_1.06_1.06,175_1.09_1.09,275_1.12_1.12,400_1.15_1.15;blk:400_1_1,650_1.03_1.03,1025_1.06_1.06,1675_1.09_1.09,2575_1.12_1.12","j2z":"air:50_1_1,75_1.01_1.01,125_1.02_1.02,175_1.03_1.03,275_1.04_1.04;int:200_1_1,325_1.02_1.02,575_1.03_1.03,925_1.04_1.04,1400_1.05_1.05;exh:525_1_1,800_1.02_1.02,1425_1.03_1.03,2300_1.04_1.04,3525_1.05_1.05;dp:50_1_1,75_1.03_1.03,125_1.05_1.05,175_1.07_1.07,275_1.09_1.09;fuel:50_1_1,75_1.02_1.02,150_1.03_1.03,225_1.04_1.04,350_1.05_1.05;cam:325_1_1,475_1.05_1.05,850_1.07_1.07,1375_1.09_1.09,2125_1.35_1.15;head:575_1_1,875_1.06_1.06,1575_1.07_1.07,2525_1.08_1.08,3875_1.09_1.09;str:425_1_1,650_1.06_1.06,1150_1.09_1.09,1850_1.12_1.12,2825_1.15_1.15;blk:2625_1_1,4000_1.03_1.03,7125_1.06_1.06,11500_1.09_1.09,17625_1.12_1.12;tur:325_0.5_0,475_0.8_1,850_1.1_1,1375_1.5_1,2125_2_1","l3s":"air:50_1_1,75_1.009_1.009,100_1.02_1.02,175_1.03_1.03,275_1.04_1.04;int:775_1_1,1050_1.02_1.02,1625_1.03_1.03,2675_1_1,4350_1_1;exh:600_1_1,800_1.01_1.01,1250_1.02_1.02,2050_1.03_1.03,3350_1.04_1.04;fuel:50_1_1,75_1.02_1.02,125_1.04_1.04,200_1.05_1.05,325_1.06_1.06;cam:350_1_1,475_1.02_1.02,750_1.04_1.04,1225_1.06_1.06,2000_1.08_1.08;head:650_1_1,875_1.06_1.06,1375_1.07_1.07,2250_1.08_1.08,3675_1.09_1.09;str:475_1_1,650_1.04_1.04,1000_1.07_1.07,1650_1.1_1.1,2675_1.13_1.13;blk:3000_1_1,4000_1.03_1.03,6250_1.06_1.06,10250_1.09_1.09,16750_1.12_1.12","br26":"air:50_1_1,75_1.01_1.01,125_1.02_1.02,200_1.03_1.03,300_1.04_1.04;int:250_1_1,350_1.02_1.02,600_1.03_1.03,1000_1.04_1.04,1500_1.05_1.05;exh:600_1_1,900_1.02_1.02,1500_1.03_1.03,2500_1.04_1.04,3750_1.05_1.05;dp:50_1_1,75_1.03_1.03,125_1.05_1.05,200_1.07_1.07,300_1.09_1.09;fuel:50_1_1,100_1.02_1.02,150_1.03_1.03,250_1.04_1.04,375_1.05_1.05;cam:350_1_1,550_1.1_0.95,900_1.2_0.85,1500_1.25_0.85,2250_1.35_0.9;head:650_1_1,1000_1.06_1.06,1650_1.07_1.07,2750_1.08_1.08,4125_1.09_1.09;str:475_1_1,725_1.06_1.06,1200_1.09_1.09,2000_1.12_1.12,3000_1.15_1.15;blk:3000_1_1,4500_1.03_1.03,7500_1.06_1.06,12500_1.09_1.09,18750_1.12_1.12;tur:325_0.5_0,500_0.7_1,850_1_0,1400_1.2_1,2100_1.5_1","r20":"air:50_1_1,75_1.01_1.01,125_1.02_1.02,200_1.03_1.03,300_1.04_1.04;int:250_1_1,350_1.02_1.02,550_1.03_1.03,925_1.04_1.04,1425_1.05_1.05;exh:600_1_1,850_1.02_1.02,1400_1.03_1.03,2300_1.04_1.04,3550_1.05_1.05;dp:50_1_1,75_1.03_1.03,125_1.05_1.05,200_1.07_1.07,300_1.09_1.09;fuel:50_1_1,75_1.02_1.02,150_1.03_1.03,225_1.04_1.04,350_1.05_1.05;port:3600_1_1,5100_1.05_1,8400_1.07_1,13800_1.1_1;rot:300_1_1,425_1.02_1.02,700_1.04_1.04,1150_1.06_1.06,1775_1.1_1.1;ecc:600_1_1,850_1_1,1400_1_1.1,2300_1_1.15,3550_1_1.2;tur:375_0.7_0,550_1_1,900_1.4_1,1475_1.7_1,2275_2_1"},
+CLU={"f5s":[650,[[320,200],[340,600],[360,1000],[390,1500],[420,2500]]],"158r":[1850,[[400,400],[450,800],[500,1200],[600,2000],[700,3000]]],"gtrag":[5500,[[600,500],[700,1000],[800,1500],[900,2000],[1000,3000]]],"evy":[2700,[[600,300],[800,600],[1000,1000],[1200,1500],[1400,2500]]],"ss1":[11900,[[500,600],[600,1200],[700,1800],[800,2500],[900,4000]]],"ss2":[15000,[[700,1000],[800,1500],[1000,2000],[1200,2800],[1400,4000]]]},
+STOCK={"joes_mst20":["l3s","evy"],"dole_m8r":["l3s","evy"],"nishimo_z37":["rv38","gtrag"],"bnm_b46":["j2z","158r"],"mercury_si5":["j2z","ss2"],"kyoto_s80":["j2z","158r"],"kyoto_tm90":["j2z","158r"],"nishimo_35r":["rv38","gtrag"],"nishimo_lrl33":["br26","gtrag"],"nishimo_s18":["rs20","f5s"],"kyoto_e86":["a4eg","f5s"],"kyoto_s90":["j2z","158r"],"freshx_z":["5s8","ss2"],"nishimo_si4":["rs20","f5s"],"kyoto_tc100":["j2z","158r"],"vankel_r7d":["r13","f5s"],"nishimo_34r":["br26","gtrag"],"kyoto_xs100":["j2z","158r"],"covert_cmr70":["l3s","evy"],"covert_cc6":["l3s","evy"],"kyoto_tm28":["j2z","158r"],"bnm_30e":["br26","gtrag"],"nishimo_32r":["br26","gtrag"],"joes_mst90":["l3s","evy"],"kyoto_tc18":["j2z","158r"],"nishimo_stg206":["br26","gtrag"],"kyoto_srr":["j2z","158r"],"nishimo_si3":["rs20","f5s"],"nishimo_si5":["rs20","f5s"],"bnm_m92":["l3s","158r"],"kyoto_ysr":["rs20","f5s"],"nishimo_si3c":["rs20","f5s"],"kyoto_r86":["j2z","158r"],"bnm_bm2":["l3s","evy"],"bnm_36e":["j2z","158r"],"nishimo_30s":["br26","gtrag"],"nishimo_lrl35":["br26","gtrag"],"bnm_m4r":["j2z","158r"],"covert_cmr19":["l3s","evy"],"nishimo_32s":["br26","gtrag"],"kyoto_g86":["j2z","158r"],"nishimo_z40":["rv38","gtrag"]};
+const UPKG={easy:4.5,slow:4,street:3.5,tandem:3,angle:3,comp:2.5}; // Ziel kg pro PS, eigener Richtwert
+const EN={air:["Air Cleaner","Luftfilter"],int:["Intake","Ansaugkrümmer"],exh:["Exhaust Manifold","Abgaskrümmer"],dp:["Down Pipe","Downpipe"],fuel:["Fuel Rail","Einspritzleiste"],cam:["Camshafts","Nockenwellen"],head:["Head","Zylinderkopf"],str:["Stroker","Stroker-Kit"],blk:["Block","Motorblock"],port:["Porting","Porting"],rot:["Rotor Housing","Rotorgehäuse"],ecc:["Eccentric Shaft","Exzenterwelle"],tur:["Turbo","Turbolader"]};
+const SUSP=["armF","shock","spring","sway","armR"];
+const bar=p=>1+.469*p; // an sechs Messwerten am BR26 abgeglichen
+function engineParts(en){return ENG[en].split(";").map(x=>{const[k,v]=x.split(":");return{k,r:v.split(",").map((y,i)=>{const[p,a,b]=y.split("_").map(Number);return k==="tur"?{p,h:bar(a),m:bar(a),ok:!i||b}:{p,h:a,m:b,ok:k!=="blk"||!i}})}})}
+function upPlan(){
+ const D=carData(),hp0=(DEALER[S.car]||GUESS[S.car])[2],[en,bx0]=STOCK[S.car],bx=C.box||bx0,typed=num(C.hp),want=Math.round(D.kg/UPKG[S.style]/10)*10;
+ const E=engineParts(en),sel=E.map(()=>0),mul=q=>E.reduce((a,e,i)=>a*e.r[sel[i]][q]/e.r[0][q],1),pow=()=>hp0*mul("h");
+ const cost=(e,s)=>s?e.r[s].p:0,enough=typed!=null&&typed>=want;
+ // Immer das Teil nehmen, das pro Dollar am meisten Leistung bringt, bis das Ziel erreicht ist
+ while(!enough&&pow()<want){let b=null;E.forEach((e,i)=>e.r.forEach((x,s)=>{if(s<=sel[i]||!x.ok)return;const g=Math.log(x.h/e.r[sel[i]].h),c=Math.max(1,cost(e,s)-cost(e,sel[i]));if(g>0&&(!b||g/c>b.v))b={i,s,v:g/c}}));if(!b)break;sel[b.i]=b.s}
+ // Was am Ende überflüssig ist, wieder streichen, teuerstes zuerst
+ E.map((e,i)=>i).sort((a,b)=>cost(E[b],sel[b])-cost(E[a],sel[a])).forEach(i=>{const full=pow(),old=sel[i];if(full<want||!old)return;for(let s=0;s<old;s++){if(!E[i].r[s].ok)continue;sel[i]=s;if(pow()>=want)return}sel[i]=old});
+ const capOf=b=>CLU[b][1],nm=Math.min(hp0*1.37,capOf(bx0)[0][0]*.95)*mul("m"),any=sel.some(Boolean),L=[];
+ const add=(g,k,n,de,why,p,own)=>L.push({g,k,n,de,why,p,own:own??!!C.own[k]});
+ add(1,"armF","Arms, Front, Stufe 5","Lenker vorne","Das wichtigste Teil zum Driften. Die Räder lenken bis 65 Grad ein, ab Werk nur 45.",1150);
+ const v3=S.car==="freshx_z"||S.car==="mercury_si5",diff=()=>add(v3?3:1,"diff","Summers Pro","Differenzial",v3?"Dein Auto hat ab Werk eine feste Sperre. Hiermit kannst du sie weicher stellen.":"Ab Werk ist die Hinterachse starr verschweißt. Hiermit stellst du ein, wie stark sie sperrt, und mit Final Drive, wie lang alle Gänge sind.",3000,["sp","m2"].includes(C.diff)||!!C.own.diff);
+ if(!v3)diff();
+ add(1,"shock","Shocks, Front und Rear, Stufe 5","Stoßdämpfer","Gibt den Reglern bei Dampers mehr Spielraum. So wird das Umlegen ruhiger.",2300);
+ add(1,"spring","Springs, Front und Rear, Stufe 5","Federn","Mehr Spielraum bei Höhe und Härte.",1750);
+ add(1,"sway","Stabilizers, Front und Rear, Stufe 5","Stabilisatoren","Mehr Spielraum gegen seitliches Wanken.",2300);
+ add(1,"armR","Arms, Rear, Stufe 5","Lenker hinten","Mehr Spielraum bei Spur und Sturz hinten.",1150);
+ let swap=false;
+ if(any&&nm>capOf(bx)[0][0]&&!(C.own.ss&&["ss1","ss2"].includes(bx))){
+  const s=capOf(bx).findIndex(x=>x[0]>=nm),t=`Dein Motor kommt mit den Teilen unten auf etwa ${Math.round(nm/10)*10} Nm. `;
+  if(s>0)add(2,"clu"+bx+s,`Clutch, Stufe ${s+1}`,"Kupplung",t+`Deine jetzige Kupplung ist für ${capOf(bx)[0][0]} Nm ausgelegt, diese für ${capOf(bx)[s][0]}.`,capOf(bx)[s][1]);
+  else{let b=null;for(const k in CLU)capOf(k).forEach((x,i)=>{const p=CLU[k][0]+x[1];if(k!==bx&&x[0]>=nm&&(!b||p<b.p))b={k,i,p,cap:x[0]}});
+   if(b){swap=true;add(2,"box"+b.k+b.i,`${BOX[b.k][0]}${b.i?` mit Clutch Stufe ${b.i+1}`:""}`,"Getriebe",t+`Dein Getriebe schafft höchstens ${capOf(bx)[4][0]} Nm, dieses ${b.cap}.`,b.p)}}}
+ E.map((e,i)=>({e,i,s:sel[i]})).filter(x=>x.s).map(x=>({...x,g:x.e.r[x.s].h/x.e.r[0].h})).sort((a,b)=>Math.log(b.g)/b.e.r[b.s].p-Math.log(a.g)/a.e.r[a.s].p).forEach(x=>add(2,x.e.k+x.s,`${EN[x.e.k][0]}, Stufe ${x.s+1}`,EN[x.e.k][1],`Bringt etwa ${Math.max(1,Math.round((x.g-1)*100))} % mehr Leistung.`+(x.e.k==="tur"?" Den Ladedruck kannst du danach selbst einstellen.":x.e.k==="cam"?" Der Motor dreht danach auch höher.":""),x.e.r[x.s].p));
+ if(v3)diff();
+ add(3,"brake","Brakes, Stufe 5","Bremsen","Die Handbremse wird stärker und einstellbar.",4775);
+ if(STYLES[S.style].b1<100&&!["l3s","5s8"].includes(en))add(3,"ecu",`ECU, Stufe ${en==="a4eg"?2:3}`,"Steuergerät","Damit kannst du die Kraft im 1. und 2. Gang begrenzen. Hilft, wenn die Räder zu stark durchdrehen.",2500);
+ if(!["ss1","ss2"].includes(bx0)){let b=null;for(const k of["ss1","ss2"])capOf(k).forEach((x,i)=>{const p=CLU[k][0]+x[1];if(x[0]>=nm&&(!b||p<b.p))b={k,i,p}});
+  if(b)add(3,"ss",`${BOX[b.k][0]}${b.i?` mit Clutch Stufe ${b.i+1}`:""}`,"Getriebe","Jeder Gang einzeln einstellbar. Schön, aber teuer. Mit Summers Pro kommst du auch so weit."+(swap?" Willst du es sowieso, spar dir das andere Getriebe oben.":""),b.p,["ss1","ss2"].includes(C.box)||!!C.own.ss)}
+ return{L,want,hp0,pow:Math.round(pow()/10)*10,enough,typed,any,en}}
+const usd=x=>"$"+Math.round(x).toLocaleString("de-DE");
+const UPG={1:"Zuerst: Fahrwerk und Differenzial",2:"Dann: Kraft",3:"Wenn noch Geld übrig ist"};
+function drawUp(){
+ const u=upPlan(),open=u.L.filter(x=>!x.own),money=num(S.money),sum=a=>a.reduce((s,x)=>s+x.p,0);let left=money,cut=false,h="";
+ $("#uptitle").textContent=`Upgrades für ${carName()}`;
+ for(const g of[1,2,3]){const l=u.L.filter(x=>x.g===g);
+  h+=`<h3>${UPG[g]}</h3>`;
+  if(g===2)h+=`<p class="small">${u.enough?`Du hast ${Math.round(u.typed)} PS eingetragen. Für „${STYLES[S.style].n}“ reichen etwa ${u.want}, mehr Motor brauchst du nicht.`:!u.any?`Ab Werk hat das Auto ${u.hp0} PS. Für „${STYLES[S.style].n}“ reicht das, etwa ${u.want} genügen.`:`Ab Werk ${u.hp0} PS, mit diesen Teilen etwa ${u.pow}. Mehr brauchst du für „${STYLES[S.style].n}“ nicht${u.pow<u.want?`, auch wenn ${u.want} schöner wären. Mehr gibt der Motor ${u.en.toUpperCase()} ohne den teuren Motorblock nicht her`:""}.`}</p>`;
+  l.forEach(x=>{if(!x.own&&money!=null&&!cut){if(x.p>left){cut=true;h+=`<p class="cut">Bis hier reicht dein Geld, ${usd(left)} bleiben übrig.</p>`}else left-=x.p}
+   h+=`<div class="row${x.own?" done":""}"><input type="checkbox" data-up="${x.k}" ${x.own?"checked":""} aria-label="${x.n} gekauft"><div><b>${x.n}</b><span class="de">${x.de}</span><p>${x.why}</p></div><div class="val">${usd(x.p)}</div></div>`})}
+ $("#uprows").innerHTML=h;
+ const must=open.filter(x=>x.g<3);
+ $("#upsum").textContent=must.length?`Noch zu kaufen: ${usd(sum(must))}${sum(open)>sum(must)?`, mit den Extras ${usd(sum(open))}`:""}`:"Das Wichtige hast du alles."}
+
 function stepText(f,i,list){ // zeigt alt -> neu für diesen Schritt
  const a=compute(list.slice(0,i)),b=compute(list.slice(0,i+1)),n=list.slice(0,i).filter(x=>x===f).length,st=FIXES[f][2][n],parts=[];
  for(const k in st[1]){if(k==="top"){const x=gear(list.slice(0,i)),y=gear(list.slice(0,i+1));parts.push(y.new?`Gang ${C.gear}: ${fmt(x.new,2)} auf ${fmt(y.new,2)}`:`Gang ${C.gear}: Zahl ${y.wish>x.wish?"kleiner":"größer"} stellen, etwa ${Math.round(Math.abs(1-x.wish/y.wish)*100)} %`)}
@@ -416,7 +490,7 @@ function drawFix(){
  const L=C.fixes;$("#log").innerHTML=L.length?L.map((f,i)=>{const[a,b]=stepText(f,i,L);return`<li><strong>${FIXES[f][0]}: ${a}</strong><span>${esc(b)}</span></li>`}).reverse().join(""):"<li>Noch keine Änderungen. Fahr erst eine Runde mit den Werten aus der Liste.</li>";
  $("#undo").disabled=$("#clear").disabled=!L.length}
 
-function update(){save();drawInfo();drawList();drawFix()}
+function update(){save();drawInfo();drawUp();drawList();drawFix()}
 function switchCar(id){S.car=id;loadCar();drawPick();update()}
 
 // ---------- Ereignisse ----------
@@ -425,6 +499,11 @@ STAGES.forEach((n,i)=>$("#stage").add(new Option(n,i)));
 $("#stage").onchange=e=>{C.stage=+e.target.value;update()};
 $("#car").onchange=e=>switchCar(e.target.value);
 ["kg","front","hp"].forEach(id=>$("#"+id).oninput=e=>{C[id]=e.target.value;update()});
+$("#money").value=S.money||"";$("#money").oninput=e=>{S.money=e.target.value.replace(/[^0-9]/g,"");save();drawUp()};
+$("#uprows").onchange=e=>{const k=e.target.dataset.up,on=e.target.checked;if(!k)return;if(on)C.own[k]=1;else delete C.own[k];
+ if(k==="diff")C.diff=on?"sp":"";if(k==="ss")C.box=on?(upPlan().L.find(x=>x.k==="ss").n.includes("v1")?"ss1":"ss2"):"";
+ if(on&&SUSP.includes(k)&&SUSP.every(x=>C.own[x])){C.stage=4;$("#stage").value=4}
+ update();const n=$(`#uprows [data-up="${k}"]`);if(n)n.focus({preventScroll:true})};
 $("#look").onchange=e=>{S.look=e.target.checked;update()};
 $("#tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;const x=$("#tabs").scrollLeft;S.tab=b.dataset.t;update();$("#tabs").scrollLeft=x};
 let down=false,jump=null; // Klick direkt nach dem Tippen nicht verlieren; Tab springt von Zahl zu Zahl
@@ -453,7 +532,7 @@ function asText(){let t=`CarX DRO2 Tuning: ${carName()}, ${STYLES[S.style].n}, $
 $("#copy").onclick=()=>toClip(asText(),"Alle Werte sind kopiert.");
 $("#share").onclick=()=>{const u=new URL(location.protocol==="file:"?"https://derface.github.io/carx-tuning-rechner/":location.href.split(/[?#]/)[0]);u.searchParams.set("car",S.car);u.searchParams.set("style",S.style);u.searchParams.set("input",S.input);u.searchParams.set("stage",C.stage+1);if(C.fixes.length)u.searchParams.set("fix",C.fixes.join(","));toClip(u.href,"Link kopiert. Er enthält nur Auto, Fahrstil, Eingabegerät, Ausbaustufe und Verbesserungen. Für deine genauen Werte nimm „Als Text kopieren“.")};
 $("#print").onclick=()=>{const t=S.tab;S.tab="all";drawList();window.print();S.tab=t;drawList()};
-function markNav(){const y=innerHeight*.35;let c="s1";["s1","s2","s3"].forEach(id=>{if(document.getElementById(id).getBoundingClientRect().top<y)c=id});if(scrollY>50&&innerHeight+scrollY>=document.body.scrollHeight-4)c="s3";document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.hash==="#"+c))}
+function markNav(){const y=innerHeight*.35;let c="s1";["s1","su","s2","s3"].forEach(id=>{if(document.getElementById(id).getBoundingClientRect().top<y)c=id});if(scrollY>50&&innerHeight+scrollY>=document.body.scrollHeight-4)c="s3";document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.hash==="#"+c))}
 addEventListener("scroll",markNav,{passive:true});
 
 if(!CARS.some(c=>c[0]===S.car))S.car="nishimo_s18";if(!Object.hasOwn(STYLES,S.style))S.style="slow";if(!Object.hasOwn(INPUTS,S.input))S.input="pad";
