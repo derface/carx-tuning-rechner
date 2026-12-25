@@ -8,7 +8,7 @@ Auto und Fahrstil wählen, Werte im Spiel einstellen, abhaken, fahren. Danach an
 
 ## So geht es
 1. **Auswählen:** Auto, Fahrstil und Controller, Lenkrad oder Tastatur. Mehr ist nicht nötig.
-2. **Upgrades:** Zeigt für jedes Auto, welche Teile sich zuerst lohnen und was sie kosten. Geld eintragen, dann siehst du, wie weit es reicht.
+2. **Upgrades:** Zeigt für jedes Auto, welche Teile sich zuerst lohnen und was sie kosten. Geld eintragen, dann siehst du, wie weit es reicht. Außerdem siehst du, ob sich ein Motortausch lohnt und welcher Motor am besten passt.
 3. **Einstellen:** Die Reiter heißen wie im Spiel. Jeder Regler hat einen Zielwert und eine kurze Erklärung auf Deutsch.
 4. **Verbessern:** Nach der Testfahrt zum Beispiel „Ruckt beim Umlegen“ anklicken. Jede Änderung lässt sich zurücknehmen.
 
