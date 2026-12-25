@@ -61,6 +61,17 @@ details.more summary{cursor:pointer;font-weight:600}
 .val.rel{font-size:19px}
 .val.chg{color:var(--acc)}
 #uprows .row{grid-template-columns:24px 1fr auto}
+.fit{display:grid;grid-template-columns:1fr 1fr;gap:4px 28px}
+.fit h3{font-size:18px;padding:10px 0 2px}
+.fr{padding:8px 0}
+.fr label{display:flex;justify-content:space-between;gap:10px;font-size:15px}
+.fr output{color:var(--mute);white-space:nowrap}
+.fr.set output{color:var(--acc);font-weight:600}
+.fr div{display:flex;align-items:center;gap:8px;margin-top:4px}
+.fr input{flex:1;min-width:0;height:32px;accent-color:var(--acc)}
+.fr button{background:var(--field);border:1px solid var(--line);border-radius:6px;width:40px;height:40px;font-weight:600;flex:none}
+.fr.set{border-color:var(--acc)}
+@media(max-width:760px){.fit{grid-template-columns:1fr}}
 .cut{margin:14px 0;padding:10px 0;border-top:2px solid var(--acc);color:var(--acc);font-weight:600}
 #money{max-width:320px}
 .row label{font-size:12px;color:var(--mute);line-height:1.3}
@@ -144,6 +155,12 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:20px 0 40px;colo
 <section class="step" id="s2">
  <h2 id="title">Einstellen</h2>
  <p class="lead">Die Reiter heißen wie im Spiel: Werkstatt, Tuning. Stell einen Wert ein, hak ihn ab, weiter zum nächsten.</p>
+ <details class="more noprint" id="fitBox"><summary>Fitment: Hast du Räder und Höhe für die Optik eingestellt?</summary>
+  <p class="small">Stell hier dasselbe ein wie im Spiel. Der Rechner lässt diese Werte dann so und passt die anderen daran an. Was du nicht bewegst, bleibt beim Vorschlag.</p>
+  <div class="fit" id="fit"></div>
+  <p class="small" id="fitmsg" role="status"></p>
+  <div class="btns"><button class="btn" id="fitreset">Fitment zurücksetzen</button></div>
+ </details>
  <div class="bar"><progress id="prog" max="1" value="0" aria-label="Fortschritt"></progress><span id="progtxt"></span></div>
  <div class="tabs noprint" id="tabs"></div>
  <div class="rows" id="rows"></div>
@@ -229,7 +246,7 @@ const P={
  hb:["Braking System","","Handbrake brake force","Handbremse","N·m",50,0,"abs","Mehr leitet leichter ein, aber abrupter.","mehr","weniger"]
 };
 const TABS=["Springs","Dampers","Suspension Geometry","Tires","ECU","Transmission","Braking System"];
-const KEEP={Springs:"Helper Spring",Dampers:"Gas Resistance","Suspension Geometry":"King Pin Inclination, Steering Axis Offset, Tie rod offset und Spacer, vorne auch Wheelbase",Tires:"Profile und Rim Diameter",ECU:"Rev limiter und Antilag",Transmission:"alle anderen Gänge","Braking System":"ABS, das bleibt an"};
+const KEEP={Springs:"Helper Spring",Dampers:"Gas Resistance","Suspension Geometry":"King Pin Inclination, Steering Axis Offset, Tie rod offset und Spacer, vorne auch Wheelbase. Ausnahme: Du hast sie oben beim Fitment eingetragen",Tires:"Profile und Rim Diameter",ECU:"Rev limiter und Antilag",Transmission:"alle anderen Gänge","Braking System":"ABS, das bleibt an"};
 
 // Jeder Klick macht genau den nächsten Schritt. [Text, {Regler: Änderung}] ; mul-Regler in Prozent, top = km/h am Begrenzer
 const FIXES={
@@ -259,8 +276,8 @@ let S=Object.assign({car:"nishimo_s18",style:"slow",input:"pad",look:false,tab:"
 let C; // Daten zum gewählten Auto
 function loadCar(){
  const p=(PERSONAL.cars||{})[S.car]||{}, old=db.get("carx_car_"+S.car)||{};
- C=Object.assign({hp:old.hp||p.hp||"",kg:old.kg||"",front:old.front||"",stage:4,box:"",diff:"",done:{},fixes:[],gear:"2",ratio:"",next:"",fd:"",cur:"",want:"",own:{}},p.gear,db.get(NS+"car_"+S.car));
- C.fixes=C.fixes.filter(f=>FIXES[f]);delete C.base;C.stage=clamp(Math.round(+C.stage)||0,0,4);if(!Object.hasOwn(BOX,C.box))C.box="";if(!Object.hasOwn(DIFF,C.diff))C.diff="";
+ C=Object.assign({hp:old.hp||p.hp||"",kg:old.kg||"",front:old.front||"",stage:4,box:"",diff:"",done:{},fixes:[],gear:"2",ratio:"",next:"",fd:"",cur:"",want:"",own:{},fit:{}},p.gear,db.get(NS+"car_"+S.car));
+ C.fixes=C.fixes.filter(f=>FIXES[f]);delete C.base;C.fit=cleanFit(C.fit);C.stage=clamp(Math.round(+C.stage)||0,0,4);if(!Object.hasOwn(BOX,C.box))C.box="";if(!Object.hasOwn(DIFF,C.diff))C.diff="";
 }
 function save(){db.set(NS+"state",S);db.set(NS+"car_"+S.car,C)}
 function readUrl(){
@@ -270,6 +287,7 @@ function readUrl(){
  if(Object.hasOwn(INPUTS,q.get("input")))S.input=q.get("input");
  loadCar();
  if(/^[1-5]$/.test(q.get("stage")))C.stage=q.get("stage")-1;
+ if(q.has("fit"))C.fit=cleanFit(Object.fromEntries(q.get("fit").split(",").map(x=>x.split(":")).filter(x=>x[1]).map(x=>[x[0],Number(x[1])])));
  if(q.has("fix"))C.fixes=limitFixes(q.get("fix").split(",").filter(f=>Object.hasOwn(FIXES,f)));
 }
 function limitFixes(a){const n={};return a.filter(f=>(n[f]=(n[f]||0)+1)<=FIXES[f][2].length)}
@@ -331,11 +349,24 @@ const FIXED={fW:[205,145,295],rW:[205,145,295],fP:[2,.6,3.5],rP:[2,.6,3.5],b1:[1
 function spec(k){let v=FIXED[k];if(!v&&DC[k])v=DC[k].split(",")[C.stage].split("_").map(Number);
  if(!v&&DK.includes(k))v=DS[S.car].split("|")[C.stage].split(",")[DK.indexOf(k)].split("_").map(Number);
  return v?{a:v[0],lo:v[1],hi:v[2]}:null}
+const FT={"":"0,20_-100_50,40_-100_100,60_-100_150,80_-100_200",kyoto_tc18:"0,10_-100_50,30_-100_100,50_-100_150,60_-100_200",kyoto_tm90:"0,20_-100_50,40_-100_100,60_-100_150,90_-100_200",mercury_si5:"0,10_-100_50,30_-100_120,50_-100_180,80_-100_250",nishimo_32s:"0,10_-100_50,10_-100_100,20_-100_150,30_-100_200",nishimo_si3c:"0,10_-100_50,30_-100_100,50_-100_150,40_-100_200",nishimo_stg206:"0,10_-100_50,30_-100_100,50_-100_150,60_-100_200"};
+// Fitment: Name im Spiel, deutsch, Einheit, Schritt, Nachkommastellen, Achse
+const FIT={fH:["Height","Höhe","mm",1,0,"v"],fTr:["Wheelbase","Spurbreite","mm",2,0,"v"],fSp:["Spacer","Spurplatten","mm",1,0,"v"],fCam:["Camber","Sturz","°",.1,1,"v"],rH:["Height","Höhe","mm",1,0,"h"],rTrack:["Wheelbase","Spurbreite","mm",2,0,"h"],rSp:["Spacer","Spurplatten","mm",1,0,"h"],rCam:["Camber","Sturz","°",.1,1,"h"]};
+function cleanFit(o){const r={};if(o&&typeof o==="object")for(const k in FIT)if(typeof o[k]==="number"&&Number.isFinite(o[k]))r[k]=o[k];return r}
+function fitSpec(k){if(k==="fSp"||k==="rSp")return{a:0,lo:0,hi:100};if(k==="fTr"){const v=(FT[S.car]||FT[""]).split(",")[C.stage].split("_").map(Number);return{a:v[0],lo:v[1],hi:v[2]}}return spec(k)}
+// Was das Fitment am Fahrverhalten ändert, wird mit Faustregeln ausgeglichen. rec(k) ist der Vorschlag ohne Fitment
+function fitFix(fit,rec){
+ const add={},mul={},has=k=>fit[k]!=null&&fitSpec(k).lo!=null,v=k=>clamp(fit[k],fitSpec(k).lo,fitSpec(k).hi),up=(k,x)=>{if(x>0)mul[k]=1+x};
+ if(has("rCam"))add.rP=-Math.min(.25,.05*Math.max(0,rec("rCam")-v("rCam")));
+ if(has("fCam"))add.fP=-Math.min(.1,.05*Math.max(0,rec("fCam")-v("fCam")-1));
+ up("rSw",clamp((has("rTrack")?v("rTrack")-rec("rTrack"):0)+(has("rSp")?v("rSp"):0),0,60)/300);
+ for(const[h,k]of[["fH","fK"],["rH","rK"]])if(has(h))up(k,Math.min(.1,.5*(rec(h)-v(h))/rec(h)));
+ return{add,mul}}
 // Getriebe: Name, Gänge, einzeln verstellbar; Differenzial: Name, Sperre verstellbar, Final Drive verstellbar
 const BOX={"":["Weiß ich nicht",[],true],f5s:["F5S",[3.32,2.08,1.31,1,.86]],"158r":["158R",[3.25,1.96,1.31,1,.75]],gtrag:["GT-rag 160v",[3.83,2.36,1.69,1.31,1,.79]],evy:["Evy SL",[2.46,1.65,1.25,1,.76]],ss1:["Supersonic v1",[2.46,1.8,1.25,1,.83],true],ss2:["Supersonic v2",[3.83,2.36,1.69,1.31,1,.79],true]};
 const DIFF={"":["Weiß ich nicht",true,true],r32:["32R"],z350:["Z350"],m2:["2M",true],s3:["Summers v3",false,true],sp:["Summers Pro",true,true]};
 
-function compute(list=C.fixes){
+function compute(list=C.fixes,fit=C.fit){
  const s=STYLES[S.style],D=carData(),F=fixSum(list);
  const w=clamp((D.kg-1250)/100,-4,4), p=clamp((4.2-D.kg/D.hp)/1.5,-1.5,1.5), t={};
  ["fB","fR","fFB","fFR","rB","rR","rFB","rFR"].forEach((k,i)=>t[k]=s.d[i]);
@@ -350,11 +381,13 @@ function compute(list=C.fixes){
  for(const k in REC){const q=REC[k][C.stage];if(q&&!(k==="steer"&&(S.style==="easy"||S.input==="kb")))t[k]=clamp(t[k],q[0],q[1])}
  const tuned=C.stage===4&&(((PERSONAL.cars||{})[S.car]||{}).tuned||{})[S.style]||{};
  const keep=S.look?["fH","rH","rTrack"]:[], out={};
+ const base=k=>{const q=spec(k),art=P[k][7];return k in tuned?tuned[k]:art==="mul"?q.a*t[k]:k==="fH"?q.lo+s.h[0]*(q.hi-q.lo):k==="rH"?q.lo+s.h[1]*(q.hi-q.lo):k==="rTrack"?q.a+s.tr:k==="fW"?q.a+s.w[0]:k==="rW"?q.a+Math.max(s.w[0],s.w[1]+10*Math.min(0,p)):t[k]}, X=fitFix(fit,base);
  for(const k in P){const step=P[k][5],art=P[k][7],q=spec(k);
   if(k==="turbo"){const x=snap(F.add[k]||0,step);out[k]={k,val:null,rel:x,same:x===0};continue}
   if(q.lo==null||(!DIFF[C.diff][1]&&/^d[ADP]$/.test(k))){out[k]={k,val:q.lo==null?q.a:null,locked:true};continue}
+  if(fit[k]!=null){out[k]={k,fit:true,val:clamp(snap(clamp(fit[k],q.lo,q.hi)+(F.add[k]||0),step),q.lo,q.hi)};continue}
   if(keep.includes(k)){out[k]={k,val:null,same:true};continue}
-  let v=k in tuned?tuned[k]:art==="mul"?q.a*t[k]:k==="fH"?q.lo+s.h[0]*(q.hi-q.lo):k==="rH"?q.lo+s.h[1]*(q.hi-q.lo):k==="rTrack"?q.a+s.tr:k==="fW"?q.a+s.w[0]:k==="rW"?q.a+Math.max(s.w[0],s.w[1]+10*Math.min(0,p)):t[k];
+  let v=base(k)*(X.mul[k]||1)+(X.add[k]||0);
   v=art==="mul"?v*(F.mul[k]||1):v+(F.add[k]||0);
   out[k]={k,val:clamp(snap(v,step),q.lo,q.hi)}}
  return out}
@@ -385,7 +418,7 @@ function drawPick(){
  opts($("#inputs"),Object.entries(INPUTS).map(([k,s])=>[k,s[0],s[1]]),S.input,k=>{S.input=k;update();press("#inputs",k)});
  const d=DEALER[S.car]||GUESS[S.car];
  ["kg","front","hp"].forEach((id,i)=>{$("#"+id).value=String(C[id]??"").replace(".",",");$("#"+id).placeholder="ungetunt: "+d[i]});
- $("#look").checked=S.look}
+ $("#look").checked=S.look;$("#fitBox").open=Object.keys(C.fit).length>0;drawFit()}
 function press(sel,k){document.querySelectorAll(sel+" .opt").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===k))}
 
 function drawInfo(){const D=carData(),r=D.kg/D.hp;
@@ -408,7 +441,7 @@ function drawList(){
    const p=P[i.k];
    if(p[1]&&p[1]!==ax){ax=p[1];h+=`<h3>${ax==="v"?"Vorne (Front Axle)":"Hinten (Rear Axle)"}</h3>`}
    const s=show(i.o),old=label(before[i.k]),chg=old!==i.txt,d=real(i)&&isDone(i);
-   h+=`<div class="row${d?" done":""}">${real(i)?`<input type="checkbox" data-done="${i.k}" ${d?"checked":""} aria-label="${p[3]} eingestellt">`:"<span></span>"}<div><b>${p[2]}</b><span class="de">${p[3]}</span><p>${p[8]}</p></div><div class="val${s.rel?" rel":""}${chg?" chg":""}">${s.main} <small>${s.unit}</small>${chg?`<em>vorher ${old}</em>`:""}</div></div>`});
+   h+=`<div class="row${d?" done":""}">${real(i)?`<input type="checkbox" data-done="${i.k}" ${d?"checked":""} aria-label="${p[3]} eingestellt">`:"<span></span>"}<div><b>${p[2]}</b><span class="de">${p[3]}</span><p>${p[8]}</p></div><div class="val${s.rel?" rel":""}${chg?" chg":""}">${s.main} <small>${s.unit}</small>${chg?`<em>vorher ${old}</em>`:i.o.fit?"<em>dein Fitment</em>":""}</div></div>`});
   if(t==="Transmission")h+=gearBox();
   if(lock.length)h+=`<p class="small">Mit deinen Teilen nicht verstellbar: ${lock.map(i=>P[i.k][3]).join(", ")}.</p>`;
   h+=`<p class="small">Nicht anfassen: ${KEEP[t]}.</p>`});
@@ -480,6 +513,23 @@ function drawUp(){
  const must=open.filter(x=>x.g<3);
  $("#upsum").textContent=must.length?`Noch zu kaufen: ${usd(sum(must))}${sum(open)>sum(must)?`, mit den Extras ${usd(sum(open))}`:""}`:"Das Wichtige hast du alles."}
 
+const fitTxt=(k,v)=>fmt(v,FIT[k][4])+" "+FIT[k][2];
+function fitNow(k){const q=fitSpec(k);if(C.fit[k]!=null)return clamp(C.fit[k],q.lo,q.hi);const l=S.look;S.look=false;const o=compute([],{})[k];S.look=l;return o&&o.val!=null?o.val:q.a}
+function drawFit(){let h="";for(const a of["v","h"]){h+=`<div><h3>${a==="v"?"Vorne (Front Axle)":"Hinten (Rear Axle)"}</h3>`;
+  for(const k in FIT){const F=FIT[k],q=fitSpec(k);if(F[5]!==a||q.lo==null)continue;const v=fitNow(k),n=`${F[1]} ${a==="v"?"vorne":"hinten"}`;
+   h+=`<div class="fr" data-fr="${k}"><label for="fit_${k}"><span>${F[0]} <span class="small">${F[1]}</span></span><output></output></label><div><button type="button" data-fs="-1" aria-label="${n} weniger">−</button><input type="range" id="fit_${k}" min="${q.lo}" max="${q.hi}" step="${F[3]}" value="${v}"><button type="button" data-fs="1" aria-label="${n} mehr">+</button></div></div>`}
+  h+="</div>"}
+ $("#fit").innerHTML=h;drawFitMsg()}
+function drawFitMsg(){
+ document.querySelectorAll("#fit .fr").forEach(e=>{const k=e.dataset.fr,on=C.fit[k]!=null,v=fitNow(k);e.classList.toggle("set",on);e.querySelector("output").textContent=on?fitTxt(k,v):"Vorschlag "+fitTxt(k,v);if(!on)e.querySelector("input").value=v});
+ const any=Object.keys(C.fit).some(k=>fitSpec(k).lo!=null),m=[];$("#fitreset").disabled=!Object.keys(C.fit).length;
+ if(any){const a=compute(C.fixes,{}),b=compute(),d=Object.keys(P).filter(k=>!(k in FIT)&&label(a[k])!==label(b[k])).map(k=>`${P[k][3]} ${label(a[k])} auf ${label(b[k])}`);
+  m.push(d.length?`Dafür angepasst: ${d.join("; ")}.`:"Dafür muss nichts angepasst werden.");
+  if(C.fit.rCam!=null&&fitSpec("rCam").lo!=null&&fitNow("rCam")<-3)m.push("Über 3 Grad Sturz hinten kostet spürbar Grip. Das lässt sich nur zum Teil ausgleichen.");
+  if(C.fit.fSp>25)m.push("Viel Spacer vorne kann die Lenkung unruhig machen. Nimm lieber mehr Wheelbase und weniger Spacer.");
+  m.push("Ob der Reifen am Radhaus schleift, siehst du nur im Spiel.")}
+ $("#fitmsg").textContent=m.join(" ")}
+
 function stepText(f,i,list){ // zeigt alt -> neu für diesen Schritt
  const a=compute(list.slice(0,i)),b=compute(list.slice(0,i+1)),n=list.slice(0,i).filter(x=>x===f).length,st=FIXES[f][2][n],parts=[];
  for(const k in st[1]){if(k==="top"){const x=gear(list.slice(0,i)),y=gear(list.slice(0,i+1));parts.push(y.new?`Gang ${C.gear}: ${fmt(x.new,2)} auf ${fmt(y.new,2)}`:`Gang ${C.gear}: Zahl ${y.wish>x.wish?"kleiner":"größer"} stellen, etwa ${Math.round(Math.abs(1-x.wish/y.wish)*100)} %`)}
@@ -490,20 +540,24 @@ function drawFix(){
  const L=C.fixes;$("#log").innerHTML=L.length?L.map((f,i)=>{const[a,b]=stepText(f,i,L);return`<li><strong>${FIXES[f][0]}: ${a}</strong><span>${esc(b)}</span></li>`}).reverse().join(""):"<li>Noch keine Änderungen. Fahr erst eine Runde mit den Werten aus der Liste.</li>";
  $("#undo").disabled=$("#clear").disabled=!L.length}
 
-function update(){save();drawInfo();drawUp();drawList();drawFix()}
+function update(){save();drawInfo();drawUp();drawFitMsg();drawList();drawFix()}
 function switchCar(id){S.car=id;loadCar();drawPick();update()}
 
 // ---------- Ereignisse ----------
 [...CARS].sort((a,b)=>a[1].localeCompare(b[1])).forEach(c=>$("#car").add(new Option(c[1],c[0])));
 STAGES.forEach((n,i)=>$("#stage").add(new Option(n,i)));
-$("#stage").onchange=e=>{C.stage=+e.target.value;update()};
+$("#stage").onchange=e=>{C.stage=+e.target.value;drawFit();update()};
 $("#car").onchange=e=>switchCar(e.target.value);
 ["kg","front","hp"].forEach(id=>$("#"+id).oninput=e=>{C[id]=e.target.value;update()});
 $("#money").value=S.money||"";$("#money").oninput=e=>{S.money=e.target.value.replace(/[^0-9]/g,"");save();drawUp()};
 $("#uprows").onchange=e=>{const k=e.target.dataset.up,on=e.target.checked;if(!k)return;if(on)C.own[k]=1;else delete C.own[k];
  if(k==="diff")C.diff=on?"sp":"";if(k==="ss")C.box=on?(upPlan().L.find(x=>x.k==="ss").n.includes("v1")?"ss1":"ss2"):"";
- if(on&&SUSP.includes(k)&&SUSP.every(x=>C.own[x])){C.stage=4;$("#stage").value=4}
+ if(on&&SUSP.includes(k)&&SUSP.every(x=>C.own[x])){C.stage=4;$("#stage").value=4;drawFit()}
  update();const n=$(`#uprows [data-up="${k}"]`);if(n)n.focus({preventScroll:true})};
+const setFit=(k,v)=>{const q=fitSpec(k);C.fit[k]=clamp(snap(v,FIT[k][3]),q.lo,q.hi);const n=$("#fit_"+k);if(+n.value!==C.fit[k])n.value=C.fit[k];update()};
+$("#fit").oninput=e=>setFit(e.target.id.slice(4),+e.target.value);
+$("#fit").onclick=e=>{const b=e.target.closest("[data-fs]");if(!b)return;const k=b.closest(".fr").dataset.fr;setFit(k,fitNow(k)+b.dataset.fs*FIT[k][3])};
+$("#fitreset").onclick=()=>{C.fit={};drawFit();update()};
 $("#look").onchange=e=>{S.look=e.target.checked;update()};
 $("#tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;const x=$("#tabs").scrollLeft;S.tab=b.dataset.t;update();$("#tabs").scrollLeft=x};
 let down=false,jump=null; // Klick direkt nach dem Tippen nicht verlieren; Tab springt von Zahl zu Zahl
@@ -527,10 +581,11 @@ function asText(){let t=`CarX DRO2 Tuning: ${carName()}, ${STYLES[S.style].n}, $
   if(i.o&&i.o.locked)return;
   if(i.k==="gear"){const g=gear();t+=!g.free?`Getriebe: ${i.txt}\n`:`Gang ${C.gear}: ${g.new?fmt(g.new,2):`soll bis etwa ${Math.round(g.wish)} km/h reichen`}\n`}
   else t+=`${P[i.k][1]==="v"?"Front ":P[i.k][1]==="h"?"Rear ":""}${P[i.k][2]}: ${i.txt}\n`});
+ const fx=["fTr","fSp","rSp"].filter(k=>C.fit[k]!=null&&fitSpec(k).lo!=null);if(fx.length)t+="\n[Fitment]\n"+fx.map(k=>`${FIT[k][5]==="v"?"Front":"Rear"} ${FIT[k][0]}: ${fitTxt(k,fitNow(k))}`).join("\n")+"\n";
  if(C.fixes.length)t+="\n[Nach der Testfahrt geändert]\n"+C.fixes.map((f,i)=>{const s=stepText(f,i,C.fixes);return`${FIXES[f][0]}: ${s[1]}`}).join("\n")+"\n";
  return t}
 $("#copy").onclick=()=>toClip(asText(),"Alle Werte sind kopiert.");
-$("#share").onclick=()=>{const u=new URL(location.protocol==="file:"?"https://derface.github.io/carx-tuning-rechner/":location.href.split(/[?#]/)[0]);u.searchParams.set("car",S.car);u.searchParams.set("style",S.style);u.searchParams.set("input",S.input);u.searchParams.set("stage",C.stage+1);if(C.fixes.length)u.searchParams.set("fix",C.fixes.join(","));toClip(u.href,"Link kopiert. Er enthält nur Auto, Fahrstil, Eingabegerät, Ausbaustufe und Verbesserungen. Für deine genauen Werte nimm „Als Text kopieren“.")};
+$("#share").onclick=()=>{const u=new URL(location.protocol==="file:"?"https://derface.github.io/carx-tuning-rechner/":location.href.split(/[?#]/)[0]);u.searchParams.set("car",S.car);u.searchParams.set("style",S.style);u.searchParams.set("input",S.input);u.searchParams.set("stage",C.stage+1);if(C.fixes.length)u.searchParams.set("fix",C.fixes.join(","));if(Object.keys(C.fit).length)u.searchParams.set("fit",Object.entries(C.fit).map(x=>x.join(":")).join(","));toClip(u.href,"Link kopiert. Er enthält nur Auto, Fahrstil, Eingabegerät, Ausbaustufe, Fitment und Verbesserungen. Für deine genauen Werte nimm „Als Text kopieren“.")};
 $("#print").onclick=()=>{const t=S.tab;S.tab="all";drawList();window.print();S.tab=t;drawList()};
 function markNav(){const y=innerHeight*.35;let c="s1";["s1","su","s2","s3"].forEach(id=>{if(document.getElementById(id).getBoundingClientRect().top<y)c=id});if(scrollY>50&&innerHeight+scrollY>=document.body.scrollHeight-4)c="s3";document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.hash==="#"+c))}
 addEventListener("scroll",markNav,{passive:true});
