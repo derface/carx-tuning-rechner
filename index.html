@@ -181,12 +181,12 @@ const GUESS={mercury_si5:[1192,51,259],nishimo_si3c:[1186,53,225],nishimo_stg206
 
 // k/sw/d/brake/hb = Faktor auf den Serienwert, h = Höhe als Anteil des Reglerwegs, tr/w = mm Unterschied zum Original, top = Tempo am Begrenzer im Drift-Gang
 const STYLES={
- easy:{n:"Einsteiger",t:"Verzeiht Fehler, lenkt von selbst zurück",steer:52,caster:8,fCam:-4.5,rCam:-1.5,fToe:.3,rToe:.4,fP:1.8,rP:2.1,h:[.13,.2],k:[.95,.9],sw:[1.15,.8],d:[.85,1.2,.8,1.05,1,1.2,1,1.1],tr:10,w:[10,0],bal:60,brake:.85,hb:.9,b1:60,b2:85,diff:[50,25,30],top:130},
- slow:{n:"Gemütlich",t:"Langsame, weiche, lange Slides",steer:56,caster:7,fCam:-5,rCam:-1,fToe:.2,rToe:.3,fP:1.8,rP:2.3,h:[.05,.11],k:[.88,.93],sw:[1.18,.73],d:[.75,1.09,.68,1,1,1.25,1,1.11],tr:10,w:[15,0],bal:60,brake:.88,hb:1,b1:70,b2:100,diff:[50,30,30],top:150},
- street:{n:"Street",t:"Allrounder für Straße und Berg",steer:58,caster:7.5,fCam:-5.5,rCam:-.8,fToe:0,rToe:.2,fP:1.9,rP:2.2,h:[.09,.17],k:[1,1],sw:[1.1,.9],d:[.9,1.05,.85,1,1,1.1,1,1.05],tr:0,w:[10,10],bal:58,brake:1,hb:1,b1:85,b2:100,diff:[65,35,60],top:160},
- tandem:{n:"Tandem",t:"Dicht folgen, gut korrigierbar",steer:60,caster:7.5,fCam:-5.5,rCam:-1,fToe:.1,rToe:.2,fP:1.85,rP:2.15,h:[.04,.13],k:[1.05,.95],sw:[1.15,.85],d:[.95,1.15,.9,1.05,1,1.15,1,1.1],tr:0,w:[10,10],bal:60,brake:1,hb:1,b1:90,b2:100,diff:[55,30,45],top:160},
- angle:{n:"Viel Winkel",t:"Maximaler Winkel und Rauch",steer:65,caster:6,fCam:-6.5,rCam:-1.5,fToe:0,rToe:.2,fP:1.7,rP:2.4,h:[.05,.15],k:[.95,.9],sw:[1.2,.7],d:[.85,1.1,.8,1,1,1.2,1,1.1],tr:-10,w:[20,-5],bal:60,brake:.9,hb:1.1,b1:80,b2:100,diff:[100,100,100],top:150},
- comp:{n:"Wettbewerb",t:"Schnell, viel Grip, für Geübte",steer:62,caster:8,fCam:-6,rCam:-.5,fToe:-.1,rToe:.1,fP:1.9,rP:2,h:[.04,.11],k:[1.12,1.08],sw:[1.2,1],d:[1.1,1.15,1,1.1,1.1,1.15,1.05,1.1],tr:0,w:[15,20],bal:55,brake:1,hb:1.1,b1:100,b2:100,diff:[100,50,100],top:200}
+ easy:{n:"Einsteiger",t:"Verzeiht Fehler, lenkt von selbst zurück",steer:52,caster:8,fCam:-4.5,rCam:-1.5,fToe:.3,rToe:.4,fP:1.8,rP:1.4,h:[.13,.2],k:[.95,.9],sw:[1.15,.8],d:[.85,1.2,.8,1.05,1,1.2,1,1.1],tr:10,w:[10,30],bal:60,brake:3000,hb:5000,b1:60,b2:85,diff:[50,25,30],top:130},
+ slow:{n:"Gemütlich",t:"Langsame, weiche, lange Slides",steer:56,caster:7,fCam:-5,rCam:-1,fToe:.2,rToe:.3,fP:1.8,rP:1.55,h:[.05,.11],k:[.88,.93],sw:[1.18,.73],d:[.75,1.09,.68,1,1,1.25,1,1.11],tr:10,w:[15,30],bal:60,brake:3500,hb:6000,b1:70,b2:100,diff:[50,30,30],top:150},
+ street:{n:"Street",t:"Allrounder für Straße und Berg",steer:58,caster:7.5,fCam:-5.5,rCam:-.8,fToe:0,rToe:.2,fP:1.9,rP:1.45,h:[.09,.17],k:[1,1],sw:[1.1,.9],d:[.9,1.05,.85,1,1,1.1,1,1.05],tr:0,w:[10,35],bal:58,brake:4000,hb:6000,b1:85,b2:100,diff:[65,35,60],top:160},
+ tandem:{n:"Tandem",t:"Dicht folgen, gut korrigierbar",steer:60,caster:7.5,fCam:-5.5,rCam:-1,fToe:.1,rToe:.2,fP:1.85,rP:1.45,h:[.04,.13],k:[1.05,.95],sw:[1.15,.85],d:[.95,1.15,.9,1.05,1,1.15,1,1.1],tr:0,w:[10,35],bal:60,brake:3500,hb:6000,b1:90,b2:100,diff:[55,30,45],top:160},
+ angle:{n:"Viel Winkel",t:"Maximaler Winkel und Rauch",steer:65,caster:6,fCam:-6.5,rCam:-1.5,fToe:0,rToe:.2,fP:1.7,rP:1.6,h:[.05,.15],k:[.95,.9],sw:[1.2,.7],d:[.85,1.1,.8,1,1,1.2,1,1.1],tr:-10,w:[20,30],bal:60,brake:3500,hb:6500,b1:80,b2:100,diff:[100,100,100],top:150},
+ comp:{n:"Wettbewerb",t:"Schnell, viel Grip, für Geübte",steer:62,caster:8,fCam:-6,rCam:-.5,fToe:-.1,rToe:.1,fP:1.9,rP:1.3,h:[.04,.11],k:[1.12,1.08],sw:[1.2,1],d:[1.1,1.15,1,1.1,1.1,1.15,1.05,1.1],tr:0,w:[15,60],bal:55,brake:4250,hb:6500,b1:100,b2:100,diff:[100,50,100],top:200}
 };
 const INPUTS={pad:["Controller","Lenkung stellt sich etwas schneller zurück"],wheel:["Lenkrad","Voller Lenkwinkel"],kb:["Tastatur","Weniger Lenkeinschlag, am ruhigsten"]};
 
@@ -216,7 +216,7 @@ const P={
  rToe:["Suspension Geometry","h","Wheel Toe","Vorspur hinten","°",.1,1,"abs","Plus hält das Heck beim Gasgeben ruhig."],
  fW:["Tires","v","Tire Width","Reifenbreite vorne","mm",5,0,"add","Breiter gibt mehr Lenk-Grip.","breiter","schmaler"],
  fP:["Tires","v","Wheel Pressure","Reifendruck vorne","bar",.05,2,"abs","Weniger Druck gibt mehr Grip."],
- rW:["Tires","h","Tire Width","Reifenbreite hinten","mm",5,0,"add","Breiter gibt mehr Grip, braucht aber mehr Leistung.","breiter","schmaler"],
+ rW:["Tires","h","Tire Width","Reifenbreite hinten","mm",5,0,"add","Breiter gibt mehr Grip, braucht aber mehr Leistung. Steht der Reifen am Radhaus an, nimm 10 mm weniger.","breiter","schmaler"],
  rP:["Tires","h","Wheel Pressure","Reifendruck hinten","bar",.05,2,"abs","Mehr Druck lässt das Heck leichter rutschen."],
  turbo:["ECU","","Turbine Pressure","Ladedruck","bar",.05,2,"add","Mehr Druck gibt mehr Leistung und mehr Durchdrehen.","mehr","weniger"],
  b1:["ECU","","Boost limit, 1st gear","Ladedruck im 1. Gang","%",5,0,"abs","Weniger verhindert Durchdrehen beim Anfahren."],
@@ -225,11 +225,11 @@ const P={
  dD:["Transmission","","Lock Coefficient, Deceleration","Sperre beim Gaswegnehmen","%",1,0,"abs","Weniger macht Richtungswechsel weicher."],
  dP:["Transmission","","Preload","Vorspannung der Sperre","N·m",1,0,"abs","Weniger lässt die Sperre sanfter greifen."],
  bal:["Braking System","","Front Brake Balance","Bremsbalance vorne","%",1,0,"abs","Mehr vorne bremst stabiler, weniger hält eher den Winkel."],
- force:["Braking System","","Brake Force","Bremskraft","N·m",50,0,"mul","Weniger lässt sich im Drift feiner dosieren.","mehr","weniger"],
- hb:["Braking System","","Handbrake brake force","Handbremse","N·m",50,0,"mul","Mehr leitet leichter ein, aber abrupter.","mehr","weniger"]
+ force:["Braking System","","Brake Force","Bremskraft","N·m",50,0,"abs","Weniger lässt sich im Drift feiner dosieren.","mehr","weniger"],
+ hb:["Braking System","","Handbrake brake force","Handbremse","N·m",50,0,"abs","Mehr leitet leichter ein, aber abrupter.","mehr","weniger"]
 };
 const TABS=["Springs","Dampers","Suspension Geometry","Tires","ECU","Transmission","Braking System"];
-const KEEP={Springs:"Helper Spring",Dampers:"Gas Resistance","Suspension Geometry":"King Pin Inclination, Steering Axis Offset, Tie rod offset und Spacer, vorne auch Wheelbase",Tires:"Profile und Rim Diameter",ECU:"Rev limiter und Antilag",Transmission:"alle anderen Gänge","Braking System":"ABS"};
+const KEEP={Springs:"Helper Spring",Dampers:"Gas Resistance","Suspension Geometry":"King Pin Inclination, Steering Axis Offset, Tie rod offset und Spacer, vorne auch Wheelbase",Tires:"Profile und Rim Diameter",ECU:"Rev limiter und Antilag",Transmission:"alle anderen Gänge","Braking System":"ABS, das bleibt an"};
 
 // Jeder Klick macht genau den nächsten Schritt. [Text, {Regler: Änderung}] ; mul-Regler in Prozent, top = km/h am Begrenzer
 const FIXES={
@@ -242,7 +242,7 @@ const FIXES={
  push:["Schiebt geradeaus","Die Front will nicht mit",[["Weniger Druck vorne",{fP:-.1}],["Mehr Sturz vorne",{fCam:-.5}],["Weniger Vorspur vorne",{fToe:-.1}]]],
  nervous:["Lenkung nervös","Zuckt bei kleinen Bewegungen",[["Weniger Lenkeinschlag",{steer:-3}],["Vorderfedern weicher",{fK:-6}],["Mehr Vorspur vorne",{fToe:.1}]]],
  weak:["Zu wenig Kraft","Kommt nicht aus dem Knick",[["Drift-Gang kürzer",{top:-15}],["Mehr Ladedruck",{turbo:.2}]]],
- brake:["Bremse zu stark","Im Drift kaum dosierbar",[["Weniger Bremskraft",{force:-30}],["Noch weniger Bremskraft",{force:-30}],["Bremsbalance weiter nach hinten",{bal:-5}]]],
+ brake:["Bremse zu stark","Im Drift kaum dosierbar",[["Weniger Bremskraft",{force:-500}],["Noch weniger Bremskraft",{force:-500}],["Bremsbalance weiter nach hinten",{bal:-5}]]],
  angle:["Zu wenig Winkel","Lenkung ist am Anschlag",[["Mehr Lenkeinschlag",{steer:3}],["Mehr Sturz vorne",{fCam:-.5}]]],
  bounce:["Hüpft über Kerbs","Springt bei Bodenwellen",[["Weicher bei harten Schlägen",{fFB:-20,rFB:-20}],["Insgesamt weicher einfedern",{fB:-10,rB:-10}]]]
 };
@@ -354,7 +354,7 @@ function compute(list=C.fixes){
   if(k==="turbo"){const x=snap(F.add[k]||0,step);out[k]={k,val:null,rel:x,same:x===0};continue}
   if(q.lo==null||(!DIFF[C.diff][1]&&/^d[ADP]$/.test(k))){out[k]={k,val:q.lo==null?q.a:null,locked:true};continue}
   if(keep.includes(k)){out[k]={k,val:null,same:true};continue}
-  let v=k in tuned?tuned[k]:art==="mul"?q.a*t[k]:k==="fH"?q.lo+s.h[0]*(q.hi-q.lo):k==="rH"?q.lo+s.h[1]*(q.hi-q.lo):k==="rTrack"?q.a+s.tr:k==="fW"?q.a+s.w[0]:k==="rW"?q.a+s.w[1]:t[k];
+  let v=k in tuned?tuned[k]:art==="mul"?q.a*t[k]:k==="fH"?q.lo+s.h[0]*(q.hi-q.lo):k==="rH"?q.lo+s.h[1]*(q.hi-q.lo):k==="rTrack"?q.a+s.tr:k==="fW"?q.a+s.w[0]:k==="rW"?q.a+Math.max(s.w[0],s.w[1]+10*Math.min(0,p)):t[k];
   v=art==="mul"?v*(F.mul[k]||1):v+(F.add[k]||0);
   out[k]={k,val:clamp(snap(v,step),q.lo,q.hi)}}
  return out}
