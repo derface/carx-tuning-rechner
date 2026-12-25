@@ -276,7 +276,7 @@ const FIXES={
  spin:["Dreht sich weg","Das Heck überholt dich",[["Mehr Grip hinten durch weniger Druck",{rP:-.15}],["Heck ruhiger beim Gasgeben",{rToe:.1}],["Heck federt ruhiger aus",{rR:10}]]],
  grip:["Zu viel Grip","Das Heck will nicht rutschen",[["Mehr Reifendruck hinten",{rP:.2}],["Weniger Vorspur hinten",{rToe:-.1}],["Noch mehr Reifendruck hinten",{rP:.2}]]],
  dies:["Drift stirbt ab","Das Auto stellt sich gerade",[["Heck rutscht leichter",{rP:.1}],["Sperre unter Gas fester",{dA:10}],["Mehr Ladedruck",{turbo:.1}]]],
- pull:["Zieht in die Kurve","Im Drift nach innen, statt außen zu bleiben",[["Mehr Vorspur vorne",{fToe:.2}],["Stabi vorne härter",{fSw:15}],["Etwas mehr Druck vorne",{fP:.1}],["Heck bleibt leichter außen",{rP:.1}]]],
+ pull:["Zieht in die Kurve","Wandert im Drift langsam nach innen",[["Heck schiebt weniger nach innen",{rP:.1}],["Mehr Vorspur vorne",{fToe:.2}],["Stabi vorne härter",{fSw:15}],["Etwas mehr Druck vorne",{fP:.1}]]],
  push:["Schiebt geradeaus","Die Front will nicht mit",[["Weniger Druck vorne",{fP:-.1}],["Mehr Sturz vorne",{fCam:-.5}],["Weniger Vorspur vorne",{fToe:-.1}]]],
  nervous:["Lenkung nervös","Zuckt bei kleinen Bewegungen",[["Weniger Lenkeinschlag",{steer:-3}],["Vorderfedern weicher",{fK:-6}],["Mehr Vorspur vorne",{fToe:.1}]]],
  weak:["Zu wenig Kraft","Kommt nicht aus dem Knick",[["Drift-Gang kürzer",{top:-15}],["Mehr Ladedruck",{turbo:.2}]]],
@@ -296,7 +296,7 @@ const PIC=(()=>{
  const road=p("road","M48 104V88A52 52 0 0 1 100 36H220"), arc=p("want","M48 100V88A52 52 0 0 1 100 36H146")+tip(150,36,90,"w");
  const gauge=(a,x)=>p("line","M43 84A48 48 0 1 1 117 84")+p(a>0?"does":"line","M112 23.5A48 48 0 0 1 117 84")+[-130,-90,-50,-10,30].map(d=>g(80,54,d,p("line","M0-48V-41"))).join("")+g(80,54,a,'<path class="body" d="M-3 0L0-38L3 0Z"/>')+'<circle class="body" cx="80" cy="54" r="6"/>'+x;
  return{
- pull:p("road wide","M48 104V88A52 52 0 0 1 100 36H220")+p("want","M32 100V88A68 68 0 0 1 100 20H140")+tip(145,20,90,"w")+puff([20,44,7],[24,34,6])+car(45,50,88,-34)+p("does","M66 51Q78 52 85 62")+tip(88,67,150)+'<text x="4" y="20">außen</text><text x="104" y="90">innen</text>',
+ pull:p("road wide","M48 104V88A52 52 0 0 1 100 36H220")+p("want","M30 100V88A70 70 0 0 1 100 18H144")+tip(149,18,90,"w")+p("does","M35 84Q40 44 78 38Q108 34 141 60")+tip(145,63,128)+car(41,60,70,-34,.85)+car(79,38,112,-34,.85)+car(119,46,148,-34,.85)+'<text x="4" y="20">außen</text><text x="96" y="92">innen</text>',
  push:road+arc+p("does","M48 62V16")+tip(48,12,0)+car(48,78,0,30),
  spin:road+arc+ghost(63,51,85)+puff([40,40,8],[46,28,6])+car(66,54,165,-30)+p("does","M42 62A27 27 0 0 1 62 25")+tip(65,24,75),
  grip:road+ghost(64,51,95)+p("does","M48 98V88A52 52 0 0 1 100 36H140")+tip(146,36,90)+car(63,51,45,12),
