@@ -35,6 +35,19 @@ select,input[type=text]{background:var(--field);border:1px solid var(--line);bor
 .opt span{color:var(--mute);font-size:14px;line-height:1.35;margin-top:2px}
 .opt[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--ink)}
 .opt[aria-pressed=true] span{color:#3c4214}
+.pic{display:block;width:100%;height:auto;max-height:150px;margin:0 0 10px;border-radius:4px;background:var(--bg)}
+.pic *{vector-effect:none}
+.pic .road{fill:none;stroke:#30363b;stroke-width:36}
+.pic .want{fill:none;stroke:var(--txt);stroke-width:2;stroke-dasharray:5 5;opacity:.75}
+.pic .does{fill:none;stroke:var(--warn);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.pic .tip{fill:var(--warn)}.pic .tip.w{fill:var(--txt);opacity:.75}
+.pic .body{fill:var(--txt)}.pic .glass{fill:#3a4248}.pic .wheel{fill:#0b0c0d;stroke:var(--txt);stroke-width:.8}
+.pic .ghost{fill:none;stroke:var(--txt);stroke-width:1.5;stroke-dasharray:3 3;opacity:.75}
+.pic .smoke{fill:var(--mute);opacity:.35}
+.pic .line{fill:none;stroke:var(--mute);stroke-width:2}
+.pic .skid{fill:none;stroke:#050606;stroke-width:3.5}
+.key{display:flex;flex-wrap:wrap;gap:6px 22px;margin:0 0 14px;font-size:14px;color:var(--mute)}
+.key span{display:flex;align-items:center;gap:8px}.key i{width:30px;border-top:2px dashed var(--txt)}.key i.o{border-top:4px solid var(--warn)}
 details.more{border-top:1px solid var(--line);padding:12px 0}
 details.more summary{cursor:pointer;font-weight:600}
 .trio{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:12px 0}
@@ -184,7 +197,8 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:20px 0 40px;colo
 
 <section class="step" id="s3">
  <h2>Verbessern</h2>
- <p class="lead">Was stört dich beim Fahren am meisten? Klick nur eine Sache an, stell den neuen Wert ein und fahr wieder. So merkst du, was wirkt.</p>
+ <p class="lead">Was stört dich beim Fahren am meisten? Klick nur eine Sache an, stell den neuen Wert ein und fahr wieder. So merkst du, was wirkt. Die Bilder zeigen das Auto meist von oben.</p>
+ <p class="key"><span><i></i>So soll es sein</span><span><i class="o"></i>Das macht dein Auto</span></p>
  <div class="opts" id="fixes"></div>
  <div class="box" id="logbox"><ol id="log"></ol></div>
  <div class="btns"><button class="btn" id="undo">Letzte Änderung zurück</button><button class="btn" id="clear">Alle Änderungen löschen</button><a class="btn main" href="#s2">Zur Liste</a></div>
@@ -270,6 +284,29 @@ const FIXES={
  bounce:["Hüpft über Kerbs","Springt bei Bodenwellen",[["Weicher bei harten Schlägen",{fFB:-20,rFB:-20}],["Insgesamt weicher einfedern",{fB:-10,rB:-10}]]]
 };
 
+// Bilder zu den Problemen: Auto von oben, r = Drehung, st = Lenkeinschlag. Die Kurve geht nach rechts um den Punkt 100/88
+const PIC=(()=>{
+ const g=(x,y,r,h,k=1)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${k})">${h}</g>`;
+ const wh=(x,y,r)=>`<rect class="wheel" x="-2" y="-4" width="4" height="8" rx="1" transform="translate(${x} ${y}) rotate(${r})"/>`;
+ const car=(x,y,r,st=0,k=1)=>g(x,y,r,wh(-7.5,-9,st)+wh(7.5,-9,st)+wh(-7.5,9,0)+wh(7.5,9,0)+'<path class="body" d="M-5-16Q0-18 5-16L7-12V13Q7 16 4 16H-4Q-7 16-7 13V-12Z"/><path class="glass" d="M-5.5-5Q0-8 5.5-5L4.5 0H-4.5ZM-4.5 8H4.5L5.5 11.5H-5.5Z"/>',k);
+ const ghost=(x,y,r,k=1)=>g(x,y,r,'<path class="ghost" d="M-5-16Q0-18 5-16L7-12V13Q7 16 4 16H-4Q-7 16-7 13V-12Z"/>',k);
+ const tip=(x,y,r,c="")=>g(x,y,r,`<path class="tip ${c}" d="M0-8L6 4H-6Z"/>`);
+ const p=(c,d)=>`<path class="${c}" d="${d}"/>`, puff=(...a)=>a.map(([x,y,r])=>`<circle class="smoke" cx="${x}" cy="${y}" r="${r}"/>`).join("");
+ const road=p("road","M48 104V88A52 52 0 0 1 100 36H220"), arc=p("want","M48 100V88A52 52 0 0 1 100 36H146")+tip(150,36,90,"w");
+ const gauge=(a,x)=>p("line","M43 84A48 48 0 1 1 117 84")+p(a>0?"does":"line","M112 23.5A48 48 0 0 1 117 84")+[-130,-90,-50,-10,30].map(d=>g(80,54,d,p("line","M0-48V-41"))).join("")+g(80,54,a,'<path class="body" d="M-3 0L0-38L3 0Z"/>')+'<circle class="body" cx="80" cy="54" r="6"/>'+x;
+ return{
+ pull:road+arc+p("does","M49 66C54 48 76 46 92 70")+tip(95,75,150)+car(48,78,8,22),
+ push:road+arc+p("does","M48 62V16")+tip(48,12,0)+car(48,78,0,30),
+ spin:road+arc+ghost(63,51,85)+puff([40,40,8],[46,28,6])+car(66,54,165,-30)+p("does","M42 62A27 27 0 0 1 62 25")+tip(65,24,75),
+ grip:road+ghost(64,51,95)+p("does","M48 98V88A52 52 0 0 1 100 36H140")+tip(146,36,90)+car(63,51,45,12),
+ dies:road+arc+puff([38,86,7],[34,76,5])+car(53,72,65,-32)+car(118,36,90,0)+p("does","M72 40Q82 28 96 30")+tip(99,31,100),
+ angle:g(80,58,0,ghost(0,0,75,1.5)+car(0,0,28,-38,1.5))+p("does","M80 12A46 46 0 0 1 101 17")+tip(104,19,118)+p("want","M108 21A46 46 0 0 1 124 45")+tip(125,49,165,"w"),
+ rough:p("road","M30 104C30 50 130 60 130 -6")+p("want","M30 100C30 50 130 60 130 0")+car(40,72,75,-32)+car(121,30,-28,32)+p("does","M60 62L70 45L79 65L88 40L97 58L104 42")+tip(106,38,28),
+ nervous:p("road","M80 104V-4")+p("want","M80 100V6")+tip(80,8,0,"w")+p("does","M80 52Q68 47 80 41T80 30T80 19")+p("does","M61 64Q56 70 61 76M99 64Q104 70 99 76")+car(80,76,0,14),
+ limiter:gauge(98,p("does","M131 60L139 62M130 71L137 75M126 81L132 87")),
+ weak:gauge(-100,p("does","M92 26A31 31 0 0 0 53 40")+tip(51,44,205)),
+ brake:p("road","M-60 50H220")+p("skid","M8 42.5H62M8 57.5H62")+car(74,50,90,0)+p("does","M100 34V66")+p("want","M106 50H140")+tip(146,50,90,"w"),
+ bounce:p("line","M-60 86H62Q66 86 68 80H92Q94 86 98 86H220")+p("does","M64 80H96")+g(80,48,-9,'<path class="body" d="M-38 10Q-39 0-28-1L-16-3L-6-13H12L24-3L36 0Q39 1 38 10Z"/><path class="glass" d="M-12-3L-4-10.500H2V-3ZM5-3V-10.500H11L19-3Z"/><circle class="wheel" cx="-24" cy="11" r="8"/><circle class="wheel" cx="24" cy="11" r="8"/>')+p("does","M136 60V34")+tip(136,29,0)+p("does","M24 66V48")+tip(24,43,0)}})();
 const $=s=>document.querySelector(s), PERSONAL=window.PERSONAL||{}, NS=window.PERSONAL?"carx2p_":"carx2_";
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const num=s=>{if(s==null||String(s).trim()==="")return null;const x=Number(String(s).trim().replace(",","."));return Number.isFinite(x)?x:null};
@@ -567,7 +604,7 @@ function stepText(f,i,list){ // zeigt alt -> neu für diesen Schritt
   else{const x=label(a[k]),y=label(b[k]);parts.push(`${P[k][2]}${P[k][1]==="v"?" vorne":P[k][1]==="h"?" hinten":""}: `+(x===y?`${x}, geht nicht weiter`:x==="so lassen"?y:`${x} auf ${y}`))}}
  return[st[0],parts.join("; "),n+1]}
 function drawFix(){
- $("#fixes").innerHTML=Object.entries(FIXES).map(([k,f])=>{const n=C.fixes.filter(x=>x===k).length,m=f[2].length;return`<button class="opt" data-f="${k}" ${n>=m?"disabled style='opacity:.5'":""}><b>${f[0]}</b><span>${n>=m?"Alle Schritte genutzt":n?`Immer noch? Schritt ${n+1} von ${m}`:f[1]}</span></button>`}).join("");
+ $("#fixes").innerHTML=Object.entries(FIXES).map(([k,f])=>{const n=C.fixes.filter(x=>x===k).length,m=f[2].length;return`<button class="opt" data-f="${k}" ${n>=m?"disabled style='opacity:.5'":""}><svg class="pic" viewBox="0 0 160 100" aria-hidden="true">${PIC[k]}</svg><b>${f[0]}</b><span>${n>=m?"Alle Schritte genutzt":n?`Immer noch? Schritt ${n+1} von ${m}`:f[1]}</span></button>`}).join("");
  const L=C.fixes;$("#log").innerHTML=L.length?L.map((f,i)=>{const[a,b]=stepText(f,i,L);return`<li><strong>${FIXES[f][0]}: ${a}</strong><span>${esc(b)}</span></li>`}).reverse().join(""):"<li>Noch keine Änderungen. Fahr erst eine Runde mit den Werten aus der Liste.</li>";
  $("#undo").disabled=$("#clear").disabled=!L.length}
 
