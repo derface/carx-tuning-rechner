@@ -267,7 +267,7 @@ const P={
  hb:["Braking System","","Handbrake brake force","Handbremse","N·m",50,0,"abs","Mehr leitet leichter ein, aber abrupter.","mehr","weniger"]
 };
 const TABS=["Springs","Dampers","Suspension Geometry","Tires","ECU","Transmission","Braking System"];
-const KEEP={Springs:"Helper Spring",Dampers:"Gas Resistance","Suspension Geometry":"King Pin Inclination, Steering Axis Offset, Tie rod offset und Spacer, vorne auch Wheelbase. Ausnahme: Du hast sie oben beim Fitment eingetragen",Tires:"Profile und Rim Diameter",ECU:"Rev limiter und Antilag",Transmission:"alle anderen Gänge","Braking System":"ABS, das bleibt an"};
+const KEEP={Springs:"Helper Spring",Dampers:"Gas Resistance","Suspension Geometry":"King Pin Inclination, Steering Axis Offset, Tie rod offset und Spacer, vorne auch Wheelbase. Ausnahme: Du hast sie oben beim Fitment eingetragen",Tires:"Profile und Rim Diameter",ECU:"Rev limiter und Antilag",Transmission:"alle anderen Gänge, außer es steht oben bei „Drift-Gang ausrechnen“","Braking System":"ABS, das bleibt an"};
 
 // Jeder Klick macht genau den nächsten Schritt. [Text, {Regler: Änderung}] ; mul-Regler in Prozent, top = km/h am Begrenzer
 const FIXES={
@@ -442,12 +442,29 @@ function compute(list=C.fixes,fit=C.fit){
   out[k]={k,val:clamp(snap(v,step),q.lo,q.hi)}}
  return out}
 
+// Im Spiel muss jeder Gang größer bleiben als der nächste und kleiner als der davor. Passt das Ziel nicht dazwischen,
+// bleiben die Gänge auf Serie und Final Drive übernimmt (Regler 2 bis 5). Geht das nicht, müssen die höheren Gänge mit nach unten
+const FDSTOCK=3.9;
 function gear(list=C.fixes){
- const F=fixSum(list), wish=(num(C.want)||STYLES[S.style].top)+(F.add.top||0), b=BOX[C.box],n=+C.gear,r=num(C.ratio)??b[1][n-1],cur=num(C.cur),next=num(C.next)??b[1][n],fd=num(C.fd);
- const g={wish,extra:F.add.top||0,free:!!b[2],fdFree:!!DIFF[C.diff][2]};
- if(r>0&&cur>0){if(g.free)g.new=snap(r*cur/wish,.01);if(fd>0&&g.fdFree)g.fd=clamp(snap(fd*cur/wish,.05),2,5);if(g.new&&next>0&&g.new<=next)g.next=snap(g.new*.82,.01)}
+ const F=fixSum(list),wish=(num(C.want)||STYLES[S.style].top)+(F.add.top||0),b=BOX[C.box],B=b[1],n=+C.gear,r=num(C.ratio)??B[n-1],cur=num(C.cur),next=num(C.next)??B[n],prev=B[n-2],
+  fdFree=!!DIFF[C.diff][2],fd=num(C.fd)??(fdFree&&C.diff?FDSTOCK:null);
+ const g={wish,extra:F.add.top||0,free:!!b[2],fdFree};
+ if(!(r>0&&cur>0))return g;
+ g.guess=[num(C.ratio)==null?`Gang ${n} auf ${fmt(r,2)}`:"",fdFree&&C.diff&&num(C.fd)==null?`Final Drive auf ${fmt(FDSTOCK,2)}`:""].filter(Boolean);
+ const k=r*cur/wish; // so lang müsste der Gang bei gleichem Final Drive sein
+ const setFd=keep=>{const x=fd*k/keep;delete g.reach;g.fd=clamp(snap(x,.05),2,5);g.keep=keep;if(x<1.97||x>5.03)g.reach=wish*x/g.fd};
+ if(fd>0&&fdFree)setFd(r);
+ if(!g.free)return g;
+ const low=next>0&&k<next*1.1,high=prev>0&&k>prev*.95;
+ if((low||high)&&fd>0&&fdFree){setFd((next>0&&r<next*1.15)||(prev>0&&r>prev*.95)?B[n-1]||r:r);g.useFd=true;
+  const x=fd*k/g.keep;if(x<2){const kp=Math.max(snap(g.keep*x/2,.01),next>0?snap(next*1.1+.005,.01):.5);if(kp<g.keep){delete g.reach;setFd(kp)}} // Final Drive am Anschlag: Rest über den Gang
+  return g}
+ delete g.reach;g.new=clamp(snap(k,.01),.5,10);if(k<.495)g.reach=wish*k/.5;
+ if(low){g.chain=[];let x=g.new;for(let m=n+1;m<=(B.length||n+1);m++){const old=m===n+1?next:B[m-1];if(old<=x*.9)break;x=Math.max(.5,snap(x*.82,.01));g.chain.push([m,x])}}
+ if(high)g.prev=[n-1,snap(g.new*1.3,.01)];
  return g}
-function gearText(g){return!g.free?(g.fd?"Final Drive "+fmt(g.fd,2):g.fdFree?"unten ausrechnen":"so lassen"):g.new?fmt(g.new,2):g.extra?`etwa ${Math.round(Math.abs(1-(g.wish-g.extra)/g.wish)*100)} % ${g.extra>0?"kleiner":"größer"}`:"unten ausrechnen"}
+const gearVal=g=>g.useFd||(!g.free&&g.fd)?"Final Drive "+fmt(g.fd,2):g.new?`Gang ${C.gear} ${fmt(g.new,2)}`:"";
+function gearText(g){return gearVal(g)?(g.useFd||!g.free?gearVal(g):fmt(g.new,2)):!g.free?(g.fdFree?"unten ausrechnen":"so lassen"):g.extra?`etwa ${Math.round(Math.abs(1-(g.wish-g.extra)/g.wish)*100)} % ${g.extra>0?"kleiner":"größer"}`:"unten ausrechnen"}
 function show(o){const[, , , ,u, ,dec, , ,up,down]=P[o.k];
  if(o.locked)return{main:"nicht verstellbar",unit:"",rel:true};
  if(o.val!=null)return{main:fmt(o.val,o.val!==snap(o.val,10**-dec)?2:dec),unit:u,rel:false};
@@ -499,15 +516,21 @@ function drawList(){
  $("#rows").innerHTML=h}
 const pick=(id,o)=>Object.entries(o).map(([k,v])=>`<option value="${k}" ${C[id]===k?"selected":""}>${v[0]}</option>`).join("");
 function partBox(){return`<div class="box noprint"><div class="gear"><label>Dein Getriebe<select data-g="box">${pick("box",BOX)}</select></label><label>Dein Differenzial<select data-g="diff">${pick("diff",DIFF)}</select></label></div>${DIFF[C.diff][1]?"":`<p class="small">Bei diesem Differenzial lässt sich die Sperre nicht einstellen. Das geht nur mit 2M oder Summers Pro.</p>`}</div>`}
-function gearRow(i){const g=gear();if(!real(i))return`<p class="small">Dein Getriebe und dein Differenzial haben feste Übersetzungen. Einzelne Gänge verstellen geht nur mit Supersonic v1 oder v2.</p>`;const d=isDone(i),can=!!(g.new||g.extra);return`<div class="row${d?" done":""}">${`<input type="checkbox" data-done="gear" ${d?"checked":""} aria-label="Drift-Gang eingestellt">`}<div><b>Gang ${esc(C.gear)}</b><span class="de">Dein Drift-Gang</span><p>Kleinere Zahl heißt längerer Gang: Der Motor dreht später in den Begrenzer.</p></div><div class="val${can&&g.new?"":" rel"}${g.extra?" chg":""}">${i.txt}${g.new&&g.extra?`<em>vorher ${fmt(gear([]).new,2)}</em>`:""}</div></div>`}
+function gearRow(i){const g=gear();if(!real(i))return`<p class="small">Dein Getriebe und dein Differenzial haben feste Übersetzungen. Einzelne Gänge verstellen geht nur mit Supersonic v1 oder v2.</p>`;const d=isDone(i),v=gearVal(g),can=!!(v||g.extra),f=v.startsWith("Final"),old=gearVal(gear([]));return`<div class="row${d?" done":""}">${`<input type="checkbox" data-done="gear" ${d?"checked":""} aria-label="Drift-Gang eingestellt">`}<div><b>${f?"Final Drive":`Gang ${esc(C.gear)}`}</b><span class="de">${f?`Damit passt dein Drift-Gang (Gang ${esc(C.gear)})`:"Dein Drift-Gang"}</span><p>${f?"Kleinere Zahl macht alle Gänge länger: Der Motor dreht später in den Begrenzer.":"Kleinere Zahl heißt längerer Gang: Der Motor dreht später in den Begrenzer."}</p></div><div class="val${v?"":" rel"}${g.extra?" chg":""}">${f?fmt(g.fd,2):i.txt}${v&&g.extra&&old!==v?`<em>vorher ${f&&old.startsWith("Final")?old.slice(12):!f&&!old.startsWith("Final")?old.slice(7):old}</em>`:""}</div></div>`}
 function gearBox(){const g=gear(),v=k=>esc(C[k]??"").replace(".",",");
  let r=`<p class="small">Trag die km/h ein, bei unbekanntem Getriebe auch die Übersetzung. Die km/h liest du im Diagramm rechts ab: dort, wo die Linie deines Gangs oben endet.</p>`;
- if(g.new){r=`<p>Stell <strong>Gang ${esc(C.gear)} auf ${fmt(g.new,2)}</strong>. Dann reicht er bis etwa ${Math.round(g.wish)} km/h.</p>`;
-  if(g.next)r+=`<p>Gang ${+C.gear+1} muss kleiner bleiben. Stell ihn zuerst auf etwa ${fmt(g.next,2)}.</p>`;
+ const upto=`Gang ${esc(C.gear)} bis etwa ${Math.round(g.reach||g.wish)} km/h`;
+ if(g.useFd)r=`<p>Stell <strong>Final Drive auf ${fmt(g.fd,2)}</strong> und Gang ${esc(C.gear)} auf ${fmt(g.keep,2)}. Dann reicht ${upto}.</p><p class="small">Nur mit Gang ${esc(C.gear)} geht es nicht: Im Spiel muss jeder Gang größer sein als der nächste. Lass die anderen Gänge auf Serie${BOX[C.box][1].length?`: ${BOX[C.box][1].map((x,i)=>`Gang ${i+1} ${fmt(x,2)}`).filter((x,i)=>i!==C.gear-1).join(", ")}`:""}.</p>`;
+ else if(g.new){r="";
+  if(g.chain&&g.chain.length)r+=`<p>Das Spiel lässt jeden Gang nur größer sein als den nächsten. Stell deshalb zuerst, in dieser Reihenfolge: ${[...g.chain].reverse().map(([m,x])=>`<strong>Gang ${m} auf ${fmt(x,2)}</strong>`).join(", ")}.</p>`;
+  if(g.prev)r+=`<p>Stell zuerst <strong>Gang ${g.prev[0]} auf ${fmt(g.prev[1],2)}</strong>, er muss größer sein als Gang ${esc(C.gear)}.</p>`;
+  r+=`<p>Stell ${r?"danach ":""}<strong>Gang ${esc(C.gear)} auf ${fmt(g.new,2)}</strong>. Dann reicht er bis etwa ${Math.round(g.reach||g.wish)} km/h.${g.reach?" Weiter geht der Regler im Spiel nicht.":""}</p>`;
   if(!C.box)r+=g.fd?`<p>Sind die Gänge gesperrt? Dann lass sie so und stell nur Final Drive auf ${fmt(g.fd,2)}.</p>`:`<p class="small">Sind die Gänge gesperrt? Trag deinen Final Drive ein, dann rechnen wir damit.</p>`}
- else if(g.fd)r=`<p>Deine Gänge sind fest. Stell <strong>Final Drive auf ${fmt(g.fd,2)}</strong>, dann reicht Gang ${esc(C.gear)} bis etwa ${Math.round(g.wish)} km/h.</p>`;
+ else if(g.fd)r=`<p>Deine Gänge sind fest. Stell <strong>Final Drive auf ${fmt(g.fd,2)}</strong>, dann reicht ${upto}.</p>`;
+ if(g.reach&&(g.useFd||!g.free))r+=`<p>Weiter geht der Regler im Spiel nicht.</p>`;
+ if(g.guess&&g.guess.length)r+=`<p class="cut" style="padding-bottom:0">Stand ${g.guess.join(" und ")}, als du die km/h abgelesen hast? Wenn nicht, trag deine Zahlen oben ein. Sonst stimmt das Ergebnis nicht.</p>`;
  if(!g.free&&!g.fdFree)return"";
- return`<div class="box"><p><strong>Drift-Gang ausrechnen</strong></p><div class="gear"><label>In welchem Gang driftest du?<select data-g="gear">${[1,2,3,4,5].map(n=>`<option ${C.gear==n?"selected":""}>${n}</option>`).join("")}</select></label><label>Übersetzung jetzt<input type="text" inputmode="decimal" data-g="ratio" value="${v("ratio")}" placeholder="${BOX[C.box][1][C.gear-1]?fmt(BOX[C.box][1][C.gear-1],2):"z. B. 2,90"}"></label><label>Endet jetzt bei km/h<input type="text" inputmode="decimal" data-g="cur" value="${v("cur")}" placeholder="aus dem Diagramm"></label><label>Soll reichen bis km/h<input type="text" inputmode="decimal" data-g="want" value="${v("want")}" placeholder="${STYLES[S.style].top}"></label><label>Final Drive jetzt<input type="text" inputmode="decimal" data-g="fd" value="${v("fd")}" placeholder="freiwillig"></label><label>Nächster Gang jetzt<input type="text" inputmode="decimal" data-g="next" value="${v("next")}" placeholder="freiwillig"></label></div>${r}<p class="small">Warum so viel mehr als dein Drift-Tempo? Im Drift drehen die Hinterräder viel schneller, als das Auto fährt. Mit viel Leistung und Vollgas landest du trotzdem im Begrenzer. Dann hilft nur etwas weniger Gas.</p></div>`}
+ return`<div class="box"><p><strong>Drift-Gang ausrechnen</strong></p><div class="gear"><label>In welchem Gang driftest du?<select data-g="gear">${[1,2,3,4,5].map(n=>`<option ${C.gear==n?"selected":""}>${n}</option>`).join("")}</select></label><label>Übersetzung jetzt<input type="text" inputmode="decimal" data-g="ratio" value="${v("ratio")}" placeholder="${BOX[C.box][1][C.gear-1]?fmt(BOX[C.box][1][C.gear-1],2):"z. B. 2,90"}"></label><label>Endet jetzt bei km/h<input type="text" inputmode="decimal" data-g="cur" value="${v("cur")}" placeholder="aus dem Diagramm"></label><label>Soll reichen bis km/h<input type="text" inputmode="decimal" data-g="want" value="${v("want")}" placeholder="${STYLES[S.style].top}"></label><label>Final Drive jetzt<input type="text" inputmode="decimal" data-g="fd" value="${v("fd")}" placeholder="${C.diff&&DIFF[C.diff][2]?fmt(FDSTOCK,2):"freiwillig"}"></label><label>Nächster Gang jetzt<input type="text" inputmode="decimal" data-g="next" value="${v("next")}" placeholder="${BOX[C.box][1][C.gear]?fmt(BOX[C.box][1][C.gear],2):"freiwillig"}"></label></div>${r}<p class="small">Warum so viel mehr als dein Drift-Tempo? Im Drift drehen die Hinterräder viel schneller, als das Auto fährt. Mit viel Leistung und Vollgas landest du trotzdem im Begrenzer. Dann hilft nur etwas weniger Gas.</p></div>`}
 
 // ---------- Upgrades ----------
 // Aus den Spieldateien. Motor je Teil und Stufe: Preis_Drehmoment oben_Drehmoment Mitte, Turbo: Preis_bar_verstellbar. Kupplung: Preis des Getriebes, dann [Nm, Preis] je Stufe
@@ -601,7 +624,7 @@ function drawFitMsg(){
 
 function stepText(f,i,list){ // zeigt alt -> neu für diesen Schritt
  const a=compute(list.slice(0,i)),b=compute(list.slice(0,i+1)),n=list.slice(0,i).filter(x=>x===f).length,st=FIXES[f][2][n],parts=[];
- for(const k in st[1]){if(k==="top"){const x=gear(list.slice(0,i)),y=gear(list.slice(0,i+1));parts.push(y.new?`Gang ${C.gear}: ${fmt(x.new,2)} auf ${fmt(y.new,2)}`:`Gang ${C.gear}: Zahl ${y.wish>x.wish?"kleiner":"größer"} stellen, etwa ${Math.round(Math.abs(1-x.wish/y.wish)*100)} %`)}
+ for(const k in st[1]){if(k==="top"){const x=gear(list.slice(0,i)),y=gear(list.slice(0,i+1));parts.push(gearVal(y)?(gearVal(x)===gearVal(y)?`${gearVal(y)}, geht nicht weiter`:`${gearVal(x)} auf ${gearVal(y).split(" ").slice(0,-1).join()===gearVal(x).split(" ").slice(0,-1).join()?gearVal(y).split(" ").pop():gearVal(y)}`):`Gang ${C.gear}: Zahl ${y.wish>x.wish?"kleiner":"größer"} stellen, etwa ${Math.round(Math.abs(1-x.wish/y.wish)*100)} %`)}
   else{const x=label(a[k]),y=label(b[k]);parts.push(`${P[k][2]}${P[k][1]==="v"?" vorne":P[k][1]==="h"?" hinten":""}: `+(x===y?`${x}, geht nicht weiter`:x==="so lassen"?y:`${x} auf ${y}`))}}
  return[st[0],parts.join("; "),n+1]}
 function drawFix(){
@@ -649,7 +672,7 @@ async function toClip(t,ok){try{await navigator.clipboard.writeText(t);say(ok)}c
 function asText(){let t=`CarX DRO2 Tuning: ${carName()}, ${STYLES[S.style].n}, ${INPUTS[S.input][0]}, Fahrwerk Stufe ${C.stage+1}\n`,tab="";
  items().forEach(i=>{if(i.tab!==tab){tab=i.tab;t+=`\n[${tab}]\n`}
   if(i.o&&i.o.locked)return;
-  if(i.k==="gear"){const g=gear();t+=!g.free?`Getriebe: ${i.txt}\n`:`Gang ${C.gear}: ${g.new?fmt(g.new,2):`soll bis etwa ${Math.round(g.wish)} km/h reichen`}\n`}
+  if(i.k==="gear"){const g=gear();t+=g.useFd?`${gearVal(g)}, Gang ${C.gear}: ${fmt(g.keep,2)}\n`:!g.free?`Getriebe: ${i.txt}\n`:(g.chain||[]).map(([m,x])=>`Gang ${m}: ${fmt(x,2)}\n`).join("")+`Gang ${C.gear}: ${g.new?fmt(g.new,2):`soll bis etwa ${Math.round(g.wish)} km/h reichen`}\n`}
   else t+=`${P[i.k][1]==="v"?"Front ":P[i.k][1]==="h"?"Rear ":""}${P[i.k][2]}: ${i.txt}\n`});
  const fx=["fTr","fSp","rSp"].filter(k=>C.fit[k]!=null&&fitSpec(k).lo!=null);if(fx.length)t+="\n[Fitment]\n"+fx.map(k=>`${FIT[k][5]==="v"?"Front":"Rear"} ${FIT[k][0]}: ${fitTxt(k,fitNow(k))}`).join("\n")+"\n";
  if(C.fixes.length)t+="\n[Nach der Testfahrt geändert]\n"+C.fixes.map((f,i)=>{const s=stepText(f,i,C.fixes);return`${FIXES[f][0]}: ${s[1]}`}).join("\n")+"\n";
