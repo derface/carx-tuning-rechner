@@ -199,6 +199,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:20px 0 40px;colo
  <p class="lead">Was stört dich beim Fahren am meisten? Klick nur eine Sache an, stell den neuen Wert ein und fahr wieder. So merkst du, was wirkt. Die Bilder zeigen das Auto meist von oben.</p>
  <p class="key"><span><i></i>So soll es sein</span><span><i class="o"></i>Das macht dein Auto</span></p>
  <div class="opts" id="fixes"></div>
+ <div class="box warn" id="power" hidden><p><strong>Mehr Kraft geht nur noch mit Upgrades</strong></p><p id="powertxt"></p><p><a class="btn main" style="display:inline-block" href="#su">Zu den Upgrades</a></p></div>
  <div class="box" id="logbox"><ol id="log"></ol></div>
  <div class="btns"><button class="btn" id="undo">Letzte Änderung zurück</button><button class="btn" id="clear">Alle Änderungen löschen</button><a class="btn main" href="#s2">Zur Liste</a></div>
 </section>
@@ -338,14 +339,32 @@ function setEng(en){if(!engList().includes(en)||en===engNow())return;
  const own={};for(const k in C.own)if(ENGPART.test(k)){own[k]=1;delete C.own[k]}
  C.eo[engNow()]={hp:C.hp,kg:C.kg,cur:C.cur,own};const o=C.eo[en]||{};
  C.hp=o.hp||"";C.kg=o.kg||"";C.cur=o.cur||"";Object.assign(C.own,o.own);C.eng=en===engStock()?"":en}
-function limitFixes(a){const n={};return a.filter(f=>(n[f]=(n[f]||0)+1)<=FIXES[f][2].length)}
+// Welcher Schritt gehört zu welchem Klick? Kein Schritt darf zurücknehmen, was ein anderes Problem schon gelöst hat.
+// Ausnahme: echte Gegenteile (AGAINST), da ist Zurückdrehen richtig. null = kein Schritt mehr übrig.
+// Schritte ohne Wirkung (Regler gesperrt oder am Anschlag) werden übersprungen.
+// Klebt im Begrenzer und zu wenig Kraft zugleich: Gang lang lassen, Kraft über den Ladedruck holen
+const AGAINST=["spin grip","spin dies","pull push"];
+function stepList(list){const T=ENG[engNow()].includes("tur:"),used={},done=[];
+ return list.map(f=>{const u=used[f]=used[f]||new Set(),weak=done.some(d=>d[0]==="weak");
+  const clash=(k,x)=>done.some(([g,c])=>g!==f&&c[k]*x<0&&!AGAINST.includes(g+" "+f)&&!AGAINST.includes(f+" "+g)&&!(f==="limiter"&&k==="top")&&!(f==="weak"&&k==="turbo"));
+  for(const[i,[t,c]]of FIXES[f][2].entries()){if(u.has(i))continue;
+   const e=Object.entries(c).filter(([k,x])=>!clash(k,x)&&moves(done.map(d=>d[1]),k,x));if(!e.length)continue;
+   u.add(i);const plus=f==="limiter"&&c.top&&weak&&T,st=[plus?"Drift-Gang länger, dafür mehr Ladedruck":t,Object.fromEntries(e)];if(plus)st[1].turbo=.1;
+   done.push([f,st[1]]);return st}
+  return null})}
+function moves(done,k,x){const A=sumUp(done),B=sumUp([...done,{[k]:x}]);
+ if(k==="top"){const a=gear([],A),b=gear([],B);return(b.free||b.fdFree)&&(!gearVal(b)||gearVal(a)!==gearVal(b))}
+ return label(compute([],C.fit,A,k)[k])!==label(compute([],C.fit,B,k)[k])}
+const nextStep=(f,list=C.fixes)=>stepList([...list,f]).pop();
+function limitFixes(a){const o=[];a.forEach(f=>{if(nextStep(f,o))o.push(f)});return o}
 const carName=()=>CARS.find(c=>c[0]===S.car)[1];
 function carData(){const d=engBase();const v=(x,a,b,i)=>{const n=num(x);return n==null?d[i]:clamp(n,a,b)};
  return{kg:v(C.kg,500,3000,0),hp:v(C.hp,50,2500,2),wb:CARS.find(c=>c[0]===S.car)[2]}}
 
 // Summe der Verbesserungen: Prozent multiplizieren sich, Rest addiert sich
-function fixSum(list){const add={},mul={},seen={};
- list.forEach(f=>{const i=seen[f]=(seen[f]??-1)+1;for(const[k,x]of Object.entries(FIXES[f][2][i][1])){if(P[k]&&P[k][7]==="mul")mul[k]=(mul[k]||1)*(1+x/100);else add[k]=(add[k]||0)+x}});
+const fixSum=list=>sumUp(list.length?stepList(list).filter(Boolean).map(st=>st[1]):[]);
+function sumUp(steps){const add={},mul={};
+ steps.forEach(st=>{for(const[k,x]of Object.entries(st)){if(P[k]&&P[k][7]==="mul")mul[k]=(mul[k]||1)*(1+x/100);else add[k]=(add[k]||0)+x}});
  return{add,mul}}
 
 // Aus den Spieldateien: je Auto 5 Ausbaustufen (| getrennt), je Regler Original_Minimum_Maximum; nur eine Zahl = nicht verstellbar
@@ -414,8 +433,8 @@ function fitFix(fit,rec){
 const BOX={"":["Weiß ich nicht",[],true],f5s:["F5S",[3.32,2.08,1.31,1,.86]],"158r":["158R",[3.25,1.96,1.31,1,.75]],gtrag:["GT-rag 160v",[3.83,2.36,1.69,1.31,1,.79]],evy:["Evy SL",[2.46,1.65,1.25,1,.76]],ss1:["Supersonic v1",[2.46,1.8,1.25,1,.83],true],ss2:["Supersonic v2",[3.83,2.36,1.69,1.31,1,.79],true]};
 const DIFF={"":["Weiß ich nicht",true,true],r32:["32R"],z350:["Z350"],m2:["2M",true],s3:["Summers v3",false,true],sp:["Summers Pro",true,true]};
 
-function compute(list=C.fixes,fit=C.fit){
- const s=STYLES[S.style],D=carData(),F=fixSum(list);
+function compute(list=C.fixes,fit=C.fit,F=fixSum(list),only){
+ const s=STYLES[S.style],D=carData();
  const w=clamp((D.kg-1250)/100,-4,4), p=clamp((4.2-D.kg/D.hp)/1.5,-1.5,1.5), t={};
  ["fB","fR","fFB","fFR","rB","rR","rFB","rFR"].forEach((k,i)=>t[k]=s.d[i]);
  Object.assign(t,{fK:s.k[0],rK:s.k[1],fSw:s.sw[0],rSw:s.sw[1],
@@ -430,12 +449,12 @@ function compute(list=C.fixes,fit=C.fit){
  const tuned=C.stage===4&&!C.eng&&(((PERSONAL.cars||{})[S.car]||{}).tuned||{})[S.style]||{};
  const keep=S.look?["fH","rH","rTrack"]:[], out={};
  const base=k=>{const q=spec(k),art=P[k][7];return k in tuned?tuned[k]:k==="rK"?Math.min(q.a*t.rK,.95*spec("fK").a*t.fK):art==="mul"?q.a*t[k]:k==="fH"?q.lo+s.h[0]*(q.hi-q.lo):k==="rH"?q.lo+s.h[1]*(q.hi-q.lo):k==="rTrack"?q.a+s.tr:k==="fW"?q.a+s.w[0]:k==="rW"?q.a+Math.max(s.w[0],s.w[1]+10*Math.min(0,p)):t[k]}, X=fitFix(fit,base);
- for(const k in P){const step=P[k][5],art=P[k][7],q=spec(k);
+ for(const k of only?[only]:Object.keys(P)){const step=P[k][5],art=P[k][7],q=spec(k);
   if(k==="turbo"){if(!ENG[engNow()].includes("tur:")){out[k]={k,locked:true};continue}const x=snap(F.add[k]||0,step);out[k]={k,val:null,rel:x,same:x===0};continue}
   if(q.lo==null||(!DIFF[C.diff][1]&&/^d[ADP]$/.test(k))){out[k]={k,val:q.lo==null?q.a:null,locked:true};continue}
   if(fit[k]!=null){out[k]={k,fit:true,val:clamp(snap(clamp(fit[k],q.lo,q.hi)+(F.add[k]||0),step),q.lo,q.hi)};continue}
   if(keep.includes(k)){out[k]={k,val:null,same:true};continue}
-  let v=base(k)*(X.mul[k]||1)+(X.add[k]||0);
+  let v=clamp(base(k)*(X.mul[k]||1)+(X.add[k]||0),q.lo,q.hi);
   v=art==="mul"?v*(F.mul[k]||1):v+(F.add[k]||0);
   out[k]={k,val:clamp(snap(v,step),q.lo,q.hi)}}
  return out}
@@ -443,8 +462,8 @@ function compute(list=C.fixes,fit=C.fit){
 // Im Spiel muss jeder Gang größer bleiben als der nächste und kleiner als der davor. Passt das Ziel nicht dazwischen,
 // bleiben die Gänge auf Serie und Final Drive übernimmt (Regler 2 bis 5). Geht das nicht, müssen die höheren Gänge mit nach unten
 const FDSTOCK=3.9;
-function gear(list=C.fixes){
- const F=fixSum(list),wish=(num(C.want)||STYLES[S.style].top)+(F.add.top||0),b=BOX[C.box],B=b[1],n=+C.gear,r=num(C.ratio)??B[n-1],cur=num(C.cur),next=num(C.next)??B[n],prev=B[n-2],
+function gear(list=C.fixes,F=fixSum(list)){
+ const wish=(num(C.want)||STYLES[S.style].top)+(F.add.top||0),b=BOX[C.box],B=b[1],n=+C.gear,r=num(C.ratio)??B[n-1],cur=num(C.cur),next=num(C.next)??B[n],prev=B[n-2],
   fdFree=!!DIFF[C.diff][2],fd=num(C.fd)??(fdFree&&C.diff?FDSTOCK:null);
  const g={wish,extra:F.add.top||0,free:!!b[2],fdFree};
  if(!(r>0&&cur>0))return g;
@@ -621,13 +640,15 @@ function drawFitMsg(){
  $("#fitmsg").textContent=m.join(" ")}
 
 function stepText(f,i,list){ // zeigt alt -> neu für diesen Schritt
- const a=compute(list.slice(0,i)),b=compute(list.slice(0,i+1)),n=list.slice(0,i).filter(x=>x===f).length,st=FIXES[f][2][n],parts=[];
+ const a=compute(list.slice(0,i)),b=compute(list.slice(0,i+1)),st=stepList(list)[i],parts=[];
  for(const k in st[1]){if(k==="top"){const x=gear(list.slice(0,i)),y=gear(list.slice(0,i+1));parts.push(gearVal(y)?(gearVal(x)===gearVal(y)?`${gearVal(y)}, geht nicht weiter`:`${gearVal(x)} auf ${gearVal(y).split(" ").slice(0,-1).join()===gearVal(x).split(" ").slice(0,-1).join()?gearVal(y).split(" ").pop():gearVal(y)}`):`Gang ${C.gear}: Zahl ${y.wish>x.wish?"kleiner":"größer"} stellen, etwa ${Math.round(Math.abs(1-x.wish/y.wish)*100)} %`)}
-  else{const x=label(a[k]),y=label(b[k]);parts.push(`${P[k][2]}${P[k][1]==="v"?" vorne":P[k][1]==="h"?" hinten":""}: `+(x===y?`${x}, geht nicht weiter`:x==="so lassen"?y:`${x} auf ${y}`))}}
- return[st[0],parts.join("; "),n+1]}
+  else{const x=label(a[k]),y=label(b[k]);parts.push(`${P[k][2]}${P[k][1]==="v"?" vorne":P[k][1]==="h"?" hinten":""}: `+(x===y?`${x}, geht nicht weiter`:x==="so lassen"?y:k==="turbo"?(y==="so lassen"?"wieder wie am Anfang":`jetzt insgesamt ${y} als am Anfang`):`${x} auf ${y}`))}}
+ return[st[0],parts.join("; ")]}
 function drawFix(){
- $("#fixes").innerHTML=Object.entries(FIXES).map(([k,f])=>{const n=C.fixes.filter(x=>x===k).length,m=f[2].length;return`<button class="opt" data-f="${k}" ${n>=m?"disabled style='opacity:.5'":""}><svg class="pic" viewBox="0 0 160 100" aria-hidden="true">${PIC[k]}</svg><b>${f[0]}</b><span>${n>=m?"Alle Schritte genutzt":n?`Immer noch? Schritt ${n+1} von ${m}`:f[1]}</span></button>`}).join("");
- const L=C.fixes;$("#log").innerHTML=L.length?L.map((f,i)=>{const[a,b]=stepText(f,i,L);return`<li><strong>${FIXES[f][0]}: ${a}</strong><span>${esc(b)}</span></li>`}).reverse().join(""):"<li>Noch keine Änderungen. Fahr erst eine Runde mit den Werten aus der Liste.</li>";
+ $("#fixes").innerHTML=Object.entries(FIXES).map(([k,f])=>{const n=C.fixes.filter(x=>x===k).length,end=!nextStep(k);return`<button class="opt" data-f="${k}" ${end?"disabled style='opacity:.5'":""}><svg class="pic" viewBox="0 0 160 100" aria-hidden="true">${PIC[k]}</svg><b>${f[0]}</b><span>${end?(k==="weak"?"Jetzt hilft ein Upgrade":n?"Alle Schritte genutzt":C.stage<4?"Geht erst mit besseren Teilen":"Regler schon am Anschlag"):n?"Immer noch? Nächster Schritt":f[1]}</span></button>`}).join("");
+ const L=C.fixes;$("#log").innerHTML=L.length?L.map((f,i)=>{if(!stepList(L)[i])return"";const[a,b]=stepText(f,i,L);return`<li><strong>${FIXES[f][0]}: ${a}</strong><span>${esc(b)}</span></li>`}).reverse().join(""):"<li>Noch keine Änderungen. Fahr erst eine Runde mit den Werten aus der Liste.</li>";
+ const w=!nextStep("weak"),lim=L.includes("limiter");$("#power").hidden=!w;
+ if(w)$("#powertxt").textContent=(lim?"Der Drift-Gang bleibt jetzt lang. Kürzer würde er nur wieder im Begrenzer kleben. ":"")+"Fehlt immer noch Kraft, braucht dein Auto mehr PS. Kauf das nächste Teil aus der Upgrade-Liste. Trag danach oben deine neuen PS ein und stell die Liste neu ein.";
  $("#undo").disabled=$("#clear").disabled=!L.length}
 
 function update(){save();drawInfo();drawEng();drawUp();drawFitMsg();drawList();drawFix()}
@@ -663,7 +684,7 @@ $("#rows").addEventListener("change",e=>{const d=e.target.dataset,x=$("#tabs").s
 $("#rows").addEventListener("click",e=>{const n=e.target.dataset.next;if(!n)return;S.tab=n;update();$("#tabs").scrollIntoView();const b=$(`#tabs [data-t="${n}"]`);$("#tabs").scrollLeft=b.offsetLeft-20;b.focus({preventScroll:true})});
 $("#rows").addEventListener("keydown",e=>{if((e.key!=="Enter"&&e.key!=="Tab")||e.target.type!=="text")return;const f=[...$("#rows").querySelectorAll("input[type=text]")],n=f[f.indexOf(e.target)+(e.shiftKey?-1:1)];if(n){e.preventDefault();jump=fieldSel(n);n.focus();n.select();setTimeout(()=>jump=null,50)}else if(e.key==="Enter")e.target.blur()});
 $("#fixes").onclick=e=>{const b=e.target.closest("[data-f]");if(!b||b.disabled)return;C.fixes=limitFixes([...C.fixes,b.dataset.f]);update();$("#logbox").scrollIntoView({block:"nearest"})};
-$("#undo").onclick=()=>{C.fixes.pop();update()};
+$("#undo").onclick=()=>{while(C.fixes.length&&!stepList(C.fixes).pop())C.fixes.pop();C.fixes.pop();update()};
 $("#clear").onclick=()=>{C.fixes=[];update()};
 function say(t){$("#msg").textContent=t}
 async function toClip(t,ok){try{await navigator.clipboard.writeText(t);say(ok)}catch(e){const a=document.createElement("textarea");a.value=t;document.body.append(a);a.select();const r=document.execCommand("copy");a.remove();say(r?ok:"Kopieren hat nicht geklappt.")}}
@@ -673,7 +694,7 @@ function asText(){let t=`CarX DRO2 Tuning: ${carName()}, ${STYLES[S.style].n}, $
   if(i.k==="gear"){const g=gear();t+=g.useFd?`${gearVal(g)}, Gang ${C.gear}: ${fmt(g.keep,2)}\n`:!g.free?`Getriebe: ${i.txt}\n`:(g.chain||[]).map(([m,x])=>`Gang ${m}: ${fmt(x,2)}\n`).join("")+`Gang ${C.gear}: ${g.new?fmt(g.new,2):`soll bis etwa ${Math.round(g.wish)} km/h reichen`}\n`}
   else t+=`${P[i.k][1]==="v"?"Front ":P[i.k][1]==="h"?"Rear ":""}${P[i.k][2]}: ${i.txt}\n`});
  const fx=["fTr","fSp","rSp"].filter(k=>C.fit[k]!=null&&fitSpec(k).lo!=null);if(fx.length)t+="\n[Fitment]\n"+fx.map(k=>`${FIT[k][5]==="v"?"Front":"Rear"} ${FIT[k][0]}: ${fitTxt(k,fitNow(k))}`).join("\n")+"\n";
- if(C.fixes.length)t+="\n[Nach der Testfahrt geändert]\n"+C.fixes.map((f,i)=>{const s=stepText(f,i,C.fixes);return`${FIXES[f][0]}: ${s[1]}`}).join("\n")+"\n";
+ if(C.fixes.length)t+="\n[Nach der Testfahrt geändert]\n"+C.fixes.map((f,i)=>stepList(C.fixes)[i]?`${FIXES[f][0]}: ${stepText(f,i,C.fixes)[1]}`:"").filter(Boolean).join("\n")+"\n";
  return t}
 $("#copy").onclick=()=>toClip(asText(),"Alle Werte sind kopiert.");
 $("#share").onclick=()=>{const u=new URL(location.protocol==="file:"?"https://derface.github.io/carx-tuning-rechner/":location.href.split(/[?#]/)[0]);u.searchParams.set("car",S.car);u.searchParams.set("style",S.style);u.searchParams.set("input",S.input);u.searchParams.set("stage",C.stage+1);if(C.eng)u.searchParams.set("eng",C.eng);if(C.fixes.length)u.searchParams.set("fix",C.fixes.join(","));if(Object.keys(C.fit).length)u.searchParams.set("fit",Object.entries(C.fit).map(x=>x.join(":")).join(","));toClip(u.href,"Link kopiert. Er enthält nur Auto, Fahrstil, Eingabegerät, Ausbaustufe, Motor, Fitment und Verbesserungen. Für deine genauen Werte nimm „Als Text kopieren“.")};
